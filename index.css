@@ -1,0 +1,420 @@
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+  /* Blues - Para sa Trust at Stability */
+  --ocean-trust: #1d4ed8; /* Blue */
+  --sky-breeze: #60a5fa; /* Light Blue */
+  --midnight-vault: #0f172a; /* Navy Blue */
+
+  /* Green - Para sa Growth at Ipon */
+  --emerald-wealth: #15803d; /* Green */
+
+  /* Gold & Yellow - Para sa Prosperity at Highlights */
+  --royal-bullion: #d4af37; /* Gold */
+  --sunlit-coin: #facc15; /* Yellow */
+
+  /* Neutrals */
+  --pure-pearl: #ffffff;
+  --pure-coal: #000000;
+  --cloud-canvas: #f8fafc;
+}
+
+body {
+  background-color: var(--midnight-vault);
+  background-image:
+    radial-gradient(
+      circle at 15% 20%,
+      rgba(29, 78, 216, 0.55) 0%,
+      transparent 45%
+    ),
+    /* Ocean Blue glow */
+    radial-gradient(
+        circle at 85% 30%,
+        rgba(21, 128, 61, 0.5) 0%,
+        transparent 50%
+      ),
+    /* Emerald Green glow */
+    radial-gradient(
+        circle at 75% 85%,
+        rgba(212, 175, 55, 0.35) 0%,
+        transparent 45%
+      ); /* Gold Yellow glow */
+  background-attachment: fixed;
+  background-size: cover;
+  position: relative;
+  touch-action: manipulation;
+}
+
+.Welcome-Title {
+  display: flex;
+  place-items: center;
+  height: auto;
+  padding-top: 200px;
+  text-align: center;
+  justify-content: center;
+  flex-direction: column;
+  font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
+  color: var(--royal-bullion);
+  user-select: none;
+}
+
+.SignUp-Setup {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  margin: auto;
+  gap: 20px;
+}
+
+.pin-Input {
+  position: relative;
+  display: flex;
+  width: 20px;
+  height: 20px;
+  border-radius: 100%;
+  color: #facc15;
+  background: transparent;
+  border: var(--pure-pearl) solid 1px;
+  outline: none;
+  caret-color: transparent;
+  text-align: center;
+  justify-content: center;
+  align-items: center;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 50px;
+  pointer-events: none;
+}
+
+.passcodeBtn {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: auto;
+  top: 200px;
+  padding: 15px 30px;
+  border-radius: 50px;
+  border: none;
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 700;
+  background: var(--ocean-trust);
+  outline: transparent;
+  color: white;
+  cursor: pointer;
+  overflow: hidden;
+  z-index: -1;
+  user-select: none;
+}
+
+.passcodeBtn::before {
+  content: "";
+  background: var(--emerald-wealth);
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.5s ease;
+  z-index: -1;
+}
+
+.passcodeBtn:active::before {
+  transform: scaleX(1);
+}
+
+@media (hover: hover) {
+  .passcodeBtn:hover::before {
+    transform: scaleX(1);
+  }
+}
+
+.CustomKeyboard {
+  display: flex;
+  position: fixed;
+  margin: auto;
+  width: max-content;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  animation: pileUp .5s;
+  display: none;
+}
+
+@keyframes pileUp {
+  from {
+    transform: translateY(1000px);
+  }
+  to {
+    transform: translateY(0px);
+  }
+}
+
+.pileDown {
+  animation: pileDown 1s;
+}
+
+@keyframes pileDown {
+  from {
+    transform: translateY(0px);
+  }
+  to {
+    transform: translateY(1000px);
+  }
+}
+
+.KeyboardBtn {
+  display: grid;
+  position: relative;
+  grid-template-columns: 1fr 1fr 1fr;
+  justify-content: center;
+  align-items: center;
+  background: white;
+  width: 100vw;
+  padding-bottom: 20px;
+  gap: 20px;
+  z-index: 100;
+}
+
+.KeyBtn,
+.action-Btn {
+  padding: 20px;
+  font-size: 20px;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-weight: 900;
+  border: transparent;
+  background: transparent;
+  cursor: pointer;
+}
+
+.psbb-icon-loaders {
+  position: fixed;
+  inset: 0; /* Sinasakop ang buong screen mula top, right, bottom, hanggang left */
+  z-index: 9999;
+
+  /* I-center ang wallet SVG sa gitna ng screen */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  /* Pantay na transparent black (walang hati) */
+  background-color: rgba(0, 0, 0, 0.75);
+  
+  /* Optional: subtle glow sa likod ng wallet SVG para mas litaw ang kulay */
+  filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.8));
+  animation: fadeIn .5s;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.signInGround {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  right: 0;
+  width: max-content;
+  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  font-weight: 700;
+  color: var(--royal-bullion);
+}
+
+.signinBtn {
+  padding: 5px;
+  border-radius: 15px;
+  border: transparent;
+  font-weight: 700;
+  color: var(--emerald-wealth);
+  background: var(--sunlit-coin);
+  cursor: pointer;
+}
+
+.notaccWrap {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  text-align: center;
+  background-color: var(--pure-pearl);
+  justify-content: center;
+  align-items: center;
+  border: var(--emerald-wealth) 2px solid;
+  margin: auto;
+  width: 380px;
+  height: 40vh;
+  border-radius: 20px;
+  left: 0;
+  right: 0;
+  padding: 10px;
+  inset: 0;
+  animation: popIn .5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  display: none;
+  z-index: 9999;
+}
+
+@keyframes popIn {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Login page CSS */
+
+.loginWrap {
+  position: fixed;
+  display: grid;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  flex-direction: column;
+  color: var(--royal-bullion);
+  font-weight: 800;
+  width: max-content;
+  background: var(--pure-pearl);
+  border-radius: 20px;
+  border: var(--ocean-trust) solid 1px;
+  padding: 80px;
+  height: 20vh;
+  margin: auto;
+  inset: 0;
+  left: 0;
+  right: 0;
+  gap: 10px;
+}
+
+.userName, .userPass, .userPin {
+  padding: 10px 30px;
+  border: none;
+  border-bottom: var(--emerald-wealth) solid 2px;
+  outline: transparent;
+}
+
+.inputDiv {
+  position: relative;
+  display: inline-block;
+  z-index: -1;
+}
+
+.inputDiv::after {
+  content: "";
+  border-bottom: var(--ocean-trust) 2px solid;
+  position: absolute;
+  transform: scaleX(0);
+  width: 100%;
+  height: 100%;
+  transform-origin: left;
+  transition: transform .4s ease;
+  left: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.inputDiv:hover::after {
+  transform: scaleX(1);
+}
+
+.toggleBtn {
+  position: absolute;
+  right: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.forgetBtn {
+  cursor: pointer;
+}
+
+.createBtn {
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  text-align: center;
+  align-items: center;
+  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  margin: auto;
+  background: var(--sunlit-coin);
+  border: none;
+  border-radius: 20px;
+  color: var(--pure-pearl);
+  cursor: pointer;
+  left: 0;
+  right: 0;
+  width: 250px;
+  height: 4vh;
+}
+
+.warningAcc {
+  display: flex;
+  position: fixed;
+  flex-direction: column;
+  background: var(--sunlit-coin);
+  color: var(--pure-coal);
+  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  border-radius: 20px;
+  width: 300px;
+  padding: 50px;
+  margin: auto;
+  height: max-content;
+  left: 0;
+  right: 0;
+  z-index: 999;
+  inset: 0;
+  box-shadow: 50px 0 500px 800px black;
+  display: none;
+}
+
+.toastBox {
+  position: fixed;
+  background: red;
+  padding: 10px;
+  margin: auto;
+  width: max-content;
+  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  font-weight: 800;
+  color: var(--pure-pearl);
+  border-radius: 50px;
+  border: var(--royal-bullion) 2px solid;
+  left: 0;
+  right: 0;
+  animation: in .5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes in {
+  from {
+    transform: translateY(-100px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0px);
+    opacity: 1;
+  }
+}
+
+.toastOut {
+  animation: out 1s;
+}
+
+@keyframes out {
+  to {
+    transform: translateY(-100px);
+  }
+}
