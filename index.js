@@ -718,6 +718,8 @@ if (resetPassForm) {
         resetPassForm.reset();
         setTimeout(() => {
           window.location.replace("loginPage.html");
+          hide("notaccWrp1")
+          show("notaccWrp2")
         }, 1500);
       } else {
         showToast(data.message || "Failed to update password.");
