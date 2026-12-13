@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="PSBB.png" />
+    <link rel="stylesheet" href="index.css" />
+    <title>Reset Password</title>
+  </head>
+  <body>
+    <div id="toastNotif"></div>
+
+    <div class="mainBodyEmail">
+      <div class="firstApp">
+        <h1 style="margin: 0">Reset Password</h1>
+        <p>Enter your 4-digit passcode, then choose a new password.</p>
+
+        <!-- Totoong <form> ito, para gumana ang submit event at ang Enter key -->
+        <form id="resetPassForm" autocomplete="off" novalidate>
+          <!-- Passcode (4-digit PIN) -->
+          <div>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="black"
+              stroke-width="2.25"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="preview-icon"
+            >
+              <path d="M12 13v3" />
+              <path
+                d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+              />
+              <circle cx="12" cy="11" r="2" />
+            </svg>
+            <div class="inputEmailDIV">
+              <input
+                type="password"
+                class="reIn"
+                id="passcodeInput"
+                inputmode="numeric"
+                maxlength="4"
+                placeholder="Your 4-digit passcode"
+                autocomplete="off"
+                required
+              />
+            </div>
+          </div>
+
+          <!-- New password -->
+          <div>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="black"
+              stroke-width="2.25"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="preview-icon"
+            >
+              <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <div class="inputEmailDIV">
+              <input
+                type="text"
+                class="reIn"
+                id="newPassinput"
+                placeholder="New password"
+                autocomplete="new-password"
+                required
+              />
+            </div>
+          </div>
+
+          <!-- Confirm password -->
+          <div>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="black"
+              stroke-width="2.25"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="preview-icon"
+            >
+              <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <div class="inputEmailDIV">
+              <input
+                type="text"
+                class="reIn"
+                id="confirmPass"
+                placeholder="Confirm new password"
+                autocomplete="new-password"
+                required
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            id="resetPassBtn"
+            style="
+            position: absolute;
+              padding: 10px;
+              display: flex;
+              left: 0;
+              right: 0;
+              margin: auto;
+              width: max-content;
+              margin-top: 10px;
+              border: none;
+              background: #facc15;
+              border-radius: 10px;
+              color: white;
+              font-weight: 700;
+              cursor: pointer;
+            "
+          >
+            Save new password
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Dito dapat naka-define ang API_URL, showToast at setLoader -->
+    <script src="index.js"></script>
+    <script src="resetPassword.js"></script>
+  </body>
+</html>

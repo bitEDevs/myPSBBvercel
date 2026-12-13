@@ -1,0 +1,26 @@
+.psbb-icon-loaders {
+  position: fixed;
+  inset: 0; /* Sinasakop ang buong screen mula top, right, bottom, hanggang left */
+  z-index: 9999;
+
+  /* I-center ang wallet SVG sa gitna ng screen */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  /* Pantay na transparent black (walang hati) */
+  background-color: rgba(0, 0, 0, 0.75);
+  
+  /* Optional: subtle glow sa likod ng wallet SVG para mas litaw ang kulay */
+  filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.8));
+  animation: fadeIn .5s;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

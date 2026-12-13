@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="PSBB.png" />
+    <link rel="stylesheet" href="index.css" />
+    <title>Verify Email</title>
+  </head>
+  <body>
+    <div id="toastNotif"></div>
+    <div id="emailOtpForm">
+    <div class="mainBodyEmail">
+      <div class="firstApp">
+        <svg
+          xmlns="http://w3.org"
+          viewBox="0 0 240 200"
+          width="220"
+          height="184"
+        >
+          <style>
+            /* Lumilipad na paper plane */
+            .plane-anim {
+              animation: flyPlane 2.6s ease-in-out infinite;
+            }
+            /* Lumulutang na envelope */
+            .envelope-anim {
+              animation: floatMail 3s ease-in-out infinite;
+            }
+            /* Gumagalaw na dashed motion trail */
+            .trail-anim {
+              animation: moveTrail 1.8s linear infinite;
+            }
+            /* Kumikislap na sparkles at laptop dot */
+            .sparkle-anim {
+              animation: twinkle 2s ease-in-out infinite;
+            }
+            .sparkle-delay {
+              animation: twinkle 2s ease-in-out 1s infinite;
+            }
+            /* Bahagyang pag-nod ng ulo habang nagse-send */
+            .head-anim {
+              animation: subtleNod 4s ease-in-out infinite;
+              transform-origin: 94px 115px;
+            }
+
+            @keyframes flyPlane {
+              0%,
+              100% {
+                transform: translate(178px, 36px) rotate(-15deg);
+              }
+              50% {
+                transform: translate(185px, 28px) rotate(-10deg);
+              }
+            }
+
+            @keyframes floatMail {
+              0%,
+              100% {
+                transform: translate(132px, 72px) rotate(-10deg);
+              }
+              50% {
+                transform: translate(132px, 65px) rotate(-7deg);
+              }
+            }
+
+            @keyframes moveTrail {
+              to {
+                stroke-dashoffset: -16;
+              }
+            }
+
+            @keyframes twinkle {
+              0%,
+              100% {
+                opacity: 0.35;
+                transform: scale(0.9);
+              }
+              50% {
+                opacity: 1;
+                transform: scale(1.15);
+              }
+            }
+
+            @keyframes subtleNod {
+              0%,
+              100% {
+                transform: rotate(0deg);
+              }
+              50% {
+                transform: rotate(2.5deg);
+              }
+            }
+          </style>
+
+          <defs>
+            <linearGradient id="bgCircle" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#E0F2FE" />
+              <stop offset="100%" stop-color="#DCFCE7" />
+            </linearGradient>
+            <linearGradient id="mailGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#0284C7" />
+              <stop offset="100%" stop-color="#059669" />
+            </linearGradient>
+          </defs>
+
+          <!-- Soft Circular Backdrop -->
+          <circle cx="115" cy="105" r="80" fill="url(#bgCircle)" />
+
+          <!-- Decorative Sparkles & Animated Motion Lines -->
+          <circle
+            class="sparkle-anim"
+            cx="185"
+            cy="42"
+            r="3"
+            fill="#FACC15"
+            style="transform-origin: 185px 42px"
+          />
+          <circle
+            class="sparkle-delay"
+            cx="48"
+            cy="68"
+            r="2.5"
+            fill="#059669"
+            style="transform-origin: 48px 68px"
+          />
+          <path
+            class="trail-anim"
+            d="M 145 78 Q 162 68 175 56"
+            fill="none"
+            stroke="#0284C7"
+            stroke-width="2"
+            stroke-dasharray="4 4"
+            stroke-linecap="round"
+          />
+
+          <!-- Back Hair -->
+          <path
+            d="M 65 95 C 58 115 58 145 68 160 L 122 160 C 132 145 130 115 123 95 Z"
+            fill="#1E293B"
+          />
+
+          <!-- Woman's Torso / Blazer -->
+          <path
+            d="M 55 175 C 55 145 72 132 94 132 C 116 132 133 145 133 175 Z"
+            fill="#047857"
+          />
+          <polygon points="84,132 94,152 104,132" fill="#FFFFFF" />
+
+          <!-- Neck & Animated Head Group -->
+          <rect x="87" y="114" width="14" height="20" rx="6" fill="#FDBA74" />
+          <g class="head-anim">
+            <ellipse cx="94" cy="96" rx="22" ry="25" fill="#FED7AA" />
+            <!-- Front Hair / Bangs -->
+            <path
+              d="M 71 92 C 71 70 117 70 117 92 C 112 80 98 78 88 83 C 80 86 75 88 71 92 Z"
+              fill="#1E293B"
+            />
+            <!-- Eyes, Blush & Smile -->
+            <circle cx="87" cy="96" r="2.2" fill="#1E293B" />
+            <circle cx="102" cy="96" r="2.2" fill="#1E293B" />
+            <ellipse
+              cx="83"
+              cy="102"
+              rx="3.5"
+              ry="2"
+              fill="#FB923C"
+              opacity="0.5"
+            />
+            <ellipse
+              cx="106"
+              cy="102"
+              rx="3.5"
+              ry="2"
+              fill="#FB923C"
+              opacity="0.5"
+            />
+            <path
+              d="M 90 105 Q 95 110 100 105"
+              fill="none"
+              stroke="#9A3412"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </g>
+
+          <!-- Laptop -->
+          <path d="M 75 162 L 145 162 L 155 176 L 65 176 Z" fill="#CBD5E1" />
+          <rect
+            x="88"
+            y="128"
+            width="64"
+            height="42"
+            rx="5"
+            fill="#1E293B"
+            stroke="#94A3B8"
+            stroke-width="2"
+          />
+          <circle
+            class="sparkle-anim"
+            cx="120"
+            cy="149"
+            r="4"
+            fill="#34D399"
+            style="transform-origin: 120px 149px"
+          />
+
+          <!-- Floating Email Envelope -->
+          <g class="envelope-anim">
+            <rect
+              x="0"
+              y="0"
+              width="46"
+              height="32"
+              rx="5"
+              fill="#FFFFFF"
+              stroke="#0284C7"
+              stroke-width="2.5"
+            />
+            <path
+              d="M 2 3 L 23 18 L 44 3"
+              fill="none"
+              stroke="#0284C7"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle cx="43" cy="3" r="6" fill="#FACC15" />
+          </g>
+
+          <!-- Flying Paper Plane -->
+          <g class="plane-anim">
+            <polygon points="0,12 28,0 18,24 12,15" fill="url(#mailGrad)" />
+            <polygon points="12,15 28,0 15,18" fill="#065F46" />
+          </g>
+        </svg>
+
+        <h1 style="margin: 0">Send OTP</h1>
+        <p>Enter your email address to receive a verification code.</p>
+        <div>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="black"
+            stroke-width="2.25"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-mail preview-icon"
+          >
+            <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" />
+            <rect x="2" y="4" width="20" height="16" rx="2" />
+          </svg>
+          <div class="inputEmailDIV">
+            <input
+              type="email"
+              class="email"
+              id="email"
+              placeholder="Enter a valid email"
+              required
+            />
+          </div>
+          <button
+          id="sendOtpBtn"
+            style="
+              padding: 10px;
+              border: none;
+              background: none;
+              font-weight: 700;
+              cursor: pointer;
+            "
+          >
+            Send OTP
+          </button>
+        </div>
+      </div>
+      <div class="seconApp" id="secondApp">
+        <svg
+          xmlns="http://w3.org"
+          viewBox="0 0 240 200"
+          width="220"
+          height="184"
+        >
+          <style>
+            /* Lumulutang na OTP code card */
+            .otp-card-anim {
+              animation: floatCard 3s ease-in-out infinite;
+            }
+            /* Kumikislap na OTP dots / digits */
+            .dot-1 {
+              animation: pulseDot 1.8s ease-in-out 0s infinite;
+            }
+            .dot-2 {
+              animation: pulseDot 1.8s ease-in-out 0.3s infinite;
+            }
+            .dot-3 {
+              animation: pulseDot 1.8s ease-in-out 0.6s infinite;
+            }
+            .dot-4 {
+              animation: pulseDot 1.8s ease-in-out 0.9s infinite;
+            }
+
+            /* Green Verified Shield / Check Badge */
+            .badge-anim {
+              animation: popBadge 2.4s ease-in-out infinite;
+              transform-origin: 186px 46px;
+            }
+
+            /* Sparkles */
+            .sparkle-anim {
+              animation: twinkle 2s ease-in-out infinite;
+            }
+            .sparkle-delay {
+              animation: twinkle 2s ease-in-out 1s infinite;
+            }
+
+            /* Subtle head nod habang nagve-verify */
+            .head-anim {
+              animation: subtleNod 4s ease-in-out infinite;
+              transform-origin: 94px 115px;
+            }
+
+            @keyframes floatCard {
+              0%,
+              100% {
+                transform: translate(126px, 68px) rotate(-6deg);
+              }
+              50% {
+                transform: translate(126px, 61px) rotate(-3deg);
+              }
+            }
+
+            @keyframes pulseDot {
+              0%,
+              100% {
+                opacity: 0.35;
+              }
+              50% {
+                opacity: 1;
+              }
+            }
+
+            @keyframes popBadge {
+              0%,
+              100% {
+                transform: scale(1);
+              }
+              50% {
+                transform: scale(1.12);
+              }
+            }
+
+            @keyframes twinkle {
+              0%,
+              100% {
+                opacity: 0.35;
+                transform: scale(0.9);
+              }
+              50% {
+                opacity: 1;
+                transform: scale(1.15);
+              }
+            }
+
+            @keyframes subtleNod {
+              0%,
+              100% {
+                transform: rotate(0deg);
+              }
+              50% {
+                transform: rotate(2.5deg);
+              }
+            }
+          </style>
+
+          <defs>
+            <linearGradient
+              id="bgCircleVerify"
+              x1="0%"
+              y1="0%"
+              x2="100%"
+              y2="100%"
+            >
+              <stop offset="0%" stop-color="#DCFCE7" />
+              <stop offset="100%" stop-color="#E0F2FE" />
+            </linearGradient>
+            <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#059669" />
+              <stop offset="100%" stop-color="#0284C7" />
+            </linearGradient>
+          </defs>
+
+          <!-- Soft Circular Backdrop -->
+          <circle cx="115" cy="105" r="80" fill="url(#bgCircleVerify)" />
+
+          <!-- Decorative Sparkles -->
+          <circle
+            class="sparkle-anim"
+            cx="50"
+            cy="64"
+            r="3"
+            fill="#FACC15"
+            style="transform-origin: 50px 64px"
+          />
+          <circle
+            class="sparkle-delay"
+            cx="198"
+            cy="96"
+            r="2.5"
+            fill="#0284C7"
+            style="transform-origin: 198px 96px"
+          />
+
+          <!-- Back Hair -->
+          <path
+            d="M 65 95 C 58 115 58 145 68 160 L 122 160 C 132 145 130 115 123 95 Z"
+            fill="#1E293B"
+          />
+
+          <!-- Woman's Torso / Blazer -->
+          <path
+            d="M 55 175 C 55 145 72 132 94 132 C 116 132 133 145 133 175 Z"
+            fill="#047857"
+          />
+          <polygon points="84,132 94,152 104,132" fill="#FFFFFF" />
+
+          <!-- Neck & Animated Head Group -->
+          <rect x="87" y="114" width="14" height="20" rx="6" fill="#FDBA74" />
+          <g class="head-anim">
+            <ellipse cx="94" cy="96" rx="22" ry="25" fill="#FED7AA" />
+            <!-- Front Hair / Bangs -->
+            <path
+              d="M 71 92 C 71 70 117 70 117 92 C 112 80 98 78 88 83 C 80 86 75 88 71 92 Z"
+              fill="#1E293B"
+            />
+            <!-- Eyes, Blush & Smile -->
+            <circle cx="87" cy="96" r="2.2" fill="#1E293B" />
+            <circle cx="102" cy="96" r="2.2" fill="#1E293B" />
+            <ellipse
+              cx="83"
+              cy="102"
+              rx="3.5"
+              ry="2"
+              fill="#FB923C"
+              opacity="0.5"
+            />
+            <ellipse
+              cx="106"
+              cy="102"
+              rx="3.5"
+              ry="2"
+              fill="#FB923C"
+              opacity="0.5"
+            />
+            <path
+              d="M 90 105 Q 95 110 100 105"
+              fill="none"
+              stroke="#9A3412"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </g>
+
+          <!-- Laptop -->
+          <path d="M 75 162 L 145 162 L 155 176 L 65 176 Z" fill="#CBD5E1" />
+          <rect
+            x="88"
+            y="128"
+            width="64"
+            height="42"
+            rx="5"
+            fill="#1E293B"
+            stroke="#94A3B8"
+            stroke-width="2"
+          />
+          <circle
+            class="sparkle-anim"
+            cx="120"
+            cy="149"
+            r="4"
+            fill="#34D399"
+            style="transform-origin: 120px 149px"
+          />
+
+          <!-- Floating OTP Code Card -->
+          <g class="otp-card-anim">
+            <rect
+              x="0"
+              y="0"
+              width="62"
+              height="30"
+              rx="6"
+              fill="#FFFFFF"
+              stroke="#059669"
+              stroke-width="2.5"
+            />
+            <!-- 4 Pulsing OTP Code Dots -->
+            <circle class="dot-1" cx="14" cy="15" r="3.5" fill="#0284C7" />
+            <circle class="dot-2" cx="25" cy="15" r="3.5" fill="#0284C7" />
+            <circle class="dot-3" cx="37" cy="15" r="3.5" fill="#059669" />
+            <circle class="dot-4" cx="48" cy="15" r="3.5" fill="#059669" />
+          </g>
+
+          <!-- Verified Shield + Checkmark Badge -->
+          <g class="badge-anim">
+            <path
+              d="M 186 28 L 202 34 L 202 47 C 202 57 195 64 186 67 C 177 64 170 57 170 47 L 170 34 Z"
+              fill="url(#shieldGrad)"
+              stroke="#FFFFFF"
+              stroke-width="2"
+            />
+            <path
+              d="M 179 47 L 184 52 L 194 41"
+              fill="none"
+              stroke="#FACC15"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </g>
+        </svg>
+
+        <h1>Verify OTP</h1>
+        <p style="text-align: center; white-space: nowrap; margin: 0">
+          We've sent a 6-Digit Email OTP to
+        </p>
+        <span style="color: orange; font-weight: 700" id="inputtedEmail"
+          >user123@gmail.com</span
+        >
+        <div>
+          <div style="white-space: nowrap">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="black"
+              stroke-width="2.25"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-shield-keyhole preview-icon"
+            >
+              <path d="M12 13v3" />
+              <path
+                d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+              />
+              <circle cx="12" cy="11" r="2" />
+            </svg>
+            <div class="inputEmailDIV">
+              <input
+                type="text"
+                class="codeInput"
+                id="codeInput"
+                placeholder="Enter your 6-Digit Email OTP"
+                required
+              />
+            </div>
+            <button
+            id="checkOTP"
+              style="
+                padding: 10px;
+                border: none;
+                background: none;
+                font-weight: 700;
+                cursor: pointer;
+              "
+            >
+              Verify OTP
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+    <script src="index.js"></script>
+  </body>
+</html>

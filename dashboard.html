@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="PSBB.png" />
+    <link rel="stylesheet" href="dashboard.css">
+    <title class="callName"></title>
+</head>
+<body>
+    <div class="psbb-icon-loaders" id="loader">
+      <div role="status" aria-label="Loading">
+        <svg
+          width="160"
+          height="125"
+          viewBox="0 0 240 180"
+          xmlns="http://w3.org"
+        >
+          <defs>
+            <!-- Eksaktong Blue-to-Green Gradient ng Arrow -->
+            <linearGradient id="arrowGrad" x1="15%" y1="60%" x2="88%" y2="30%">
+              <stop offset="0%" stop-color="#1c0db3" />
+              <stop offset="45%" stop-color="#0b468c" />
+              <stop offset="100%" stop-color="#00b050" />
+            </linearGradient>
+
+            <!-- Mask para unti-unting lumabas ang buong arrow mula una hanggang dulo -->
+            <mask id="arrowRevealMask">
+              <path
+                class="arrow-reveal-line"
+                d="M 22 110 C 60 45, 135 38, 210 76"
+                fill="none"
+                stroke="white"
+                stroke-width="65"
+                stroke-linecap="butt"
+              />
+            </mask>
+
+            <!-- ClipPath para sa labas-pasok na pera sa loob ng wallet -->
+            <clipPath id="walletSlotClip">
+              <rect x="65" y="10" width="100" height="76" />
+            </clipPath>
+          </defs>
+
+          <style>
+            /* 1. Full Sweep ng Arrow mula dulo hanggang ulo */
+            .arrow-reveal-line {
+              stroke-dasharray: 230;
+              stroke-dashoffset: 230;
+              animation: drawFullArrow 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+            }
+
+            /* 2. Paper money lalabas at babalik paloob */
+            .money-blue {
+              animation: billInOutBlue 2s ease-in-out infinite;
+            }
+            .money-green {
+              animation: billInOutGreen 2s ease-in-out infinite;
+            }
+
+            /* 3. Subtle reaction ng wallet */
+            .wallet-group {
+              transform-origin: 112px 120px;
+              animation: walletBounce 2s ease-in-out infinite;
+            }
+
+            @keyframes drawFullArrow {
+              0% {
+                stroke-dashoffset: 230; /* Nakatago pa sa pinakadulo sa kaliwa */
+                opacity: 1;
+              }
+              55% {
+                stroke-dashoffset: 0; /* Nabuo na nang buo hanggang ulo ng arrow */
+                opacity: 1;
+              }
+              80% {
+                stroke-dashoffset: 0; /* Saglit na naka-hold habang lumalabas ang pera */
+                opacity: 1;
+              }
+              100% {
+                stroke-dashoffset: 0; /* Smooth fade out bago umulit mula una */
+                opacity: 0;
+              }
+            }
+
+            @keyframes billInOutBlue {
+              0%,
+              100% {
+                transform: translateY(16px); /* Nakatago sa loob */
+              }
+              50% {
+                transform: translateY(-14px); /* Lumalabas pataas */
+              }
+            }
+
+            @keyframes billInOutGreen {
+              0%,
+              100% {
+                transform: translateY(18px);
+              }
+              50% {
+                transform: translateY(-7px);
+              }
+            }
+
+            @keyframes walletBounce {
+              0%,
+              100% {
+                transform: scale(1, 1) translateY(0);
+              }
+              50% {
+                transform: scale(1.02, 0.98) translateY(2px);
+              }
+            }
+          </style>
+
+          <!-- SWOOSHING ARROW (Buong animation mula buntot hanggang ulo gamit ang mask) -->
+          <g mask="url(#arrowRevealMask)">
+            <path
+              d="M 28 118 
+           C 45 88, 52 72, 32 76 
+           C 58 42, 128 36, 178 58 
+           L 174 34 
+           L 214 78 
+           L 154 75 
+           L 168 65 
+           C 122 48, 65 65, 28 118 Z"
+              fill="url(#arrowGrad)"
+            />
+          </g>
+
+          <!-- PAPER MONEY SA LOOB NG WALLET -->
+          <g clip-path="url(#walletSlotClip)">
+            <!-- Likod na Blue Paper Money -->
+            <g class="money-blue">
+              <path
+                d="M 86 86 L 140 73 L 147 98 L 86 98 Z"
+                fill="#1919b3"
+                stroke="#22a7f0"
+                stroke-width="2"
+                stroke-linejoin="round"
+              />
+            </g>
+
+            <!-- Harap na Green Paper Money -->
+            <g class="money-green">
+              <rect
+                x="92"
+                y="76"
+                width="52"
+                height="24"
+                rx="2"
+                transform="rotate(-11 92 76)"
+                fill="#2ecc71"
+                stroke="#22a7f0"
+                stroke-width="1.8"
+              />
+              <circle cx="118" cy="83" r="4" fill="#fef066" />
+            </g>
+          </g>
+
+          <!-- WALLET BODY + YELLOW CLASP -->
+          <g class="wallet-group">
+            <rect
+              x="76"
+              y="84"
+              width="76"
+              height="58"
+              rx="10"
+              fill="#00c462"
+              stroke="#22a7f0"
+              stroke-width="2.2"
+            />
+
+            <path
+              d="M 130 103 H 156 V 121 H 130 A 9 9 0 0 1 130 103 Z"
+              fill="#fef066"
+              stroke="#22a7f0"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+
+            <circle
+              cx="136"
+              cy="112"
+              r="4"
+              fill="none"
+              stroke="#22a7f0"
+              stroke-width="2"
+            />
+          </g>
+        </svg>
+      </div>
+    </div>
+<script src="dashboard.js"></script>
+</body>
+</html>
