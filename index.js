@@ -1,4 +1,4 @@
-const API_URL = "https://psbb-bank-jepdz3cdq-bite-developer1.vercel.app";
+const API_URL = "https://mypsbbbackend.onrender.com/";
 
 // ---------- Helpers ----------
 function $(id) {
