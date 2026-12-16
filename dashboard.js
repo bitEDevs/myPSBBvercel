@@ -1,5 +1,17 @@
 const API_URL = "http://localhost:3000";
 
+(async () => {
+  try {
+    const user = JSON.parse(localStorage.getItem("currentUser"));
+    const res = await fetch("http://localhost:3000/api/check-session", {
+      headers: { Authorization: `Bearer ${user?.token}` },
+    });
+    if (!res.ok) window.location.replace("index.html");
+  } catch {
+    window.location.replace("index.html");
+  }
+})();
+
 function $(id) {
   return document.getElementById(id);
 }

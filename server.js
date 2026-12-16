@@ -9,6 +9,38 @@ const cors = require("cors");
 const crypto = require("crypto");
 const { Pool } = require("pg");
 const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
+
+// ---------- JWT ----------
+const JWT_KEY = process.env.JWT_KEY;
+if (!JWT_KEY) {
+  throw new Error("Missing JWT_KEY sa .env");
+}
+const JWT_EXPIRES_IN = "30d";
+
+const createToken = (userId) =>
+  jwt.sign({}, JWT_KEY, {
+    algorithm: "HS256",
+    expiresIn: JWT_EXPIRES_IN,
+    subject: String(userId),
+  });
+
+// 403 ang gamit para hindi mapagkamalang "maling passcode" (401) ng frontend
+function requireAuth(req, res, next) {
+  const [scheme, token] = (req.headers.authorization || "").split(" ");
+
+  try {
+    if (scheme !== "Bearer" || !token) throw new Error("No token");
+    const payload = jwt.verify(token, JWT_KEY, { algorithms: ["HS256"] });
+    req.userId = payload.sub;
+    next();
+  } catch {
+    res.status(403).json({
+      success: false,
+      message: "Session expired. Please log in again.",
+    });
+  }
+}
 
 const app = express();
 app.use(cors());
@@ -91,6 +123,7 @@ app.post("/api/login", async (req, res) => {
     res.json({
       success: true,
       message: "Login successful!",
+      token: createToken(matchedUser.id),
       user: {
         id: matchedUser.id,
         username: matchedUser.username,
@@ -103,13 +136,14 @@ app.post("/api/login", async (req, res) => {
 });
 
 // 2. PASSCODE ENDPOINT (Para sa checkComplete() sa frontend)
-app.post("/api/login-passcode", async (req, res) => {
-  const { userId, passcode } = req.body;
+app.post("/api/login-passcode", requireAuth, async (req, res) => {
+  const { passcode } = req.body;
+  const userId = req.userId; // galing sa token, hindi sa body
 
-  if (!userId || !isNonEmptyString(passcode)) {
+  if (!isNonEmptyString(passcode)) {
     return res.status(400).json({
       success: false,
-      message: "Missing user ID or passcode",
+      message: "Missing passcode",
     });
   }
 
@@ -198,6 +232,7 @@ app.post("/api/register", async (req, res) => {
     res.status(201).json({
       success: true,
       message: "Account created successfully!",
+      token: createToken(newUser.rows[0].id),
       user: newUser.rows[0],
     });
   } catch (error) {
@@ -219,13 +254,14 @@ const resetAttempts = new Map(); // userId -> { count, lockUntil }
 const RESET_MAX_ATTEMPTS = 5;
 const RESET_LOCK_MS = 10 * 60 * 1000; // 10 minutes
 
-app.post("/api/reset-password", async (req, res) => {
-  const { userId, passcode, newPassword } = req.body;
+app.post("/api/reset-password", requireAuth, async (req, res) => {
+  const { passcode, newPassword } = req.body;
+  const userId = req.userId; // galing sa token, hindi sa body
 
-  if (!userId || !isValidPin(passcode) || !isNonEmptyString(newPassword)) {
+  if (!isValidPin(passcode) || !isNonEmptyString(newPassword)) {
     return res.status(400).json({
       success: false,
-      message: "User ID, 4-digit passcode and new password are required",
+      message: "4-digit passcode and new password are required",
     });
   }
   if (newPassword.length < 8) {
@@ -472,6 +508,10 @@ app.post("/api/verify-otp", (req, res) => {
 
   otpStore.delete(email);
   res.status(200).json({ success: true, message: "OTP verified!" });
+});
+
+app.get("/api/check-session", requireAuth, (req, res) => {
+  res.json({ success: true });
 });
 
 const PORT = process.env.PORT || 3000;

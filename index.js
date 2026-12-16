@@ -222,11 +222,11 @@ async function checkComplete() {
   try {
     const response = await fetch(`${API_URL}/api/login-passcode`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        userId: savedUser.id,
-        passcode: enteredPin,
-      }),
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${savedUser.token}`,
+      },
+      body: JSON.stringify({ passcode: enteredPin }),
     });
 
     const data = await response.json();
@@ -241,7 +241,11 @@ async function checkComplete() {
     // MALING PIN! I-clear ang inputs at magpakita ng error
     pinBoxes.forEach((box) => (box.value = ""));
 
-    if (response.status === 404) {
+    if (response.status === 403) {
+      // Walang token o expired na: kailangan mag-sign in ulit
+      localStorage.removeItem("currentUser");
+      window.location.replace("loginPage.html");
+    } else if (response.status === 404) {
       show("notaccWrp");
       localStorage.removeItem("currentUser");
       setLoader(false);
@@ -458,7 +462,10 @@ async function handleSignUp(event) {
       show("warningAc", "block");
     } else if (response.ok && data.success !== false) {
       if (data.user) {
-        localStorage.setItem("currentUser", JSON.stringify(data.user));
+        localStorage.setItem(
+          "currentUser",
+          JSON.stringify({ ...data.user, token: data.token }),
+        );
       }
       showToast("Account created! Please sign in.");
       loginForm.reset();
@@ -469,7 +476,7 @@ async function handleSignUp(event) {
     }
   } catch (error) {
     console.error("Sign up error:", error);
-    showToast("Cannot connect to the server");
+    showToast("Something went wrong. Please try again");
   } finally {
     isSubmitting = false;
     setLoader(false);
@@ -497,7 +504,10 @@ async function handleSignIn(event) {
     });
 
     if (response.ok && data.success && data.user) {
-      localStorage.setItem("currentUser", JSON.stringify(data.user));
+      localStorage.setItem(
+        "currentUser",
+        JSON.stringify({ ...data.user, token: data.token }),
+      );
       window.location.replace("index.html");
       return;
     }
@@ -514,7 +524,7 @@ async function handleSignIn(event) {
     setLoader(false);
   } catch (error) {
     console.error("Sign in error:", error);
-    showToast("Cannot connect to the server");
+    showToast("Something went wrong. Please try again");
     setLoader(false);
   } finally {
     isSubmitting = false;
@@ -703,9 +713,11 @@ if (resetPassForm) {
     try {
       const response = await fetch(`${API_URL}/api/reset-password`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${savedUser.token}`,
+        },
         body: JSON.stringify({
-          userId: savedUser.id,
           passcode,
           newPassword,
         }),
@@ -726,7 +738,7 @@ if (resetPassForm) {
       }
     } catch (error) {
       console.error("Reset Password Error:", error);
-      showToast("Cannot connect to server.");
+      showToast("Something went wrong. Please try again");
     } finally {
       setLoader(false);
     }
