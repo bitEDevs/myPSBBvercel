@@ -1,4 +1,4 @@
-const API_URL = "https://mypsbbbackend.onrender.com/";
+const API_URL = "https://mypsbbbackend.onrender.com";
 
 // ---------- Helpers ----------
 function $(id) {
