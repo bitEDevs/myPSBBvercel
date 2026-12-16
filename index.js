@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:3000";
+const API_URL = "https://psbb-bank-jepdz3cdq-bite-developer1.vercel.app";
 
 // ---------- Helpers ----------
 function $(id) {
