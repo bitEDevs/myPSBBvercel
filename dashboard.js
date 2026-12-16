@@ -1,9 +1,11 @@
-const API_URL = "http://localhost:3000";
+const API_URL = "https://mypsbbbackend.onrender.com";
+
+const JWT_ENDPOINT = `${API_URL}/api/check-session`;
 
 (async () => {
   try {
     const user = JSON.parse(localStorage.getItem("currentUser"));
-    const res = await fetch("http://localhost:3000/api/check-session", {
+    const res = await fetch(JWT_ENDPOINT, {
       headers: { Authorization: `Bearer ${user?.token}` },
     });
     if (!res.ok) window.location.replace("index.html");
