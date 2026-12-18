@@ -3,546 +3,75 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Personal Savings-Base Bank | PSBB Homepage</title>
-    <link rel="stylesheet" href="index.css" />
+    <title>Lading Page | PSBB</title>
     <link rel="icon" type="image/png" href="PSBB.png" />
+    <style>
+      :root {
+        /* Blues - Para sa Trust at Stability */
+        --ocean-trust: #1d4ed8; /* Blue */
+        --sky-breeze: #60a5fa; /* Light Blue */
+        --midnight-vault: #0f172a; /* Navy Blue */
+
+        /* Green - Para sa Growth at Ipon */
+        --emerald-wealth: #15803d; /* Green */
+
+        /* Gold & Yellow - Para sa Prosperity at Highlights */
+        --royal-bullion: #d4af37; /* Gold */
+        --sunlit-coin: #facc15; /* Yellow */
+
+        /* Neutrals */
+        --pure-pearl: #ffffff;
+        --pure-coal: #000000;
+        --cloud-canvas: #f8fafc;
+      }
+
+      body {
+        background-color: var(--midnight-vault);
+        background-image:
+          radial-gradient(
+            circle at 15% 20%,
+            rgba(29, 78, 216, 0.55) 0%,
+            transparent 45%
+          ),
+          /* Ocean Blue glow */
+          radial-gradient(
+              circle at 85% 30%,
+              rgba(21, 128, 61, 0.5) 0%,
+              transparent 50%
+            ),
+          /* Emerald Green glow */
+          radial-gradient(
+              circle at 75% 85%,
+              rgba(212, 175, 55, 0.35) 0%,
+              transparent 45%
+            ); /* Gold Yellow glow */
+        background-attachment: fixed;
+        background-size: cover;
+        position: relative;
+        touch-action: manipulation;
+      }
+
+      .mainBody {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+        margin: auto;
+        width: max-content;
+        text-align: center;
+        justify-content: center;
+        align-items: center;
+        min-height: 90vh;
+        inset: 0;
+        color: var(--royal-bullion);
+      }
+    </style>
   </head>
   <body>
-    <div class="psbb-icon-loaders" id="loader">
-      <div role="status" aria-label="Loading">
-        <svg
-          width="160"
-          height="125"
-          viewBox="0 0 240 180"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <defs>
-            <!-- Eksaktong Blue-to-Green Gradient ng Arrow -->
-            <linearGradient id="arrowGrad" x1="15%" y1="60%" x2="88%" y2="30%">
-              <stop offset="0%" stop-color="#1c0db3" />
-              <stop offset="45%" stop-color="#0b468c" />
-              <stop offset="100%" stop-color="#00b050" />
-            </linearGradient>
-
-            <!-- Mask para unti-unting lumabas ang buong arrow mula una hanggang dulo -->
-            <mask id="arrowRevealMask">
-              <path
-                class="arrow-reveal-line"
-                d="M 22 110 C 60 45, 135 38, 210 76"
-                fill="none"
-                stroke="white"
-                stroke-width="65"
-                stroke-linecap="butt"
-              />
-            </mask>
-
-            <!-- ClipPath para sa labas-pasok na pera sa loob ng wallet -->
-            <clipPath id="walletSlotClip">
-              <rect x="65" y="10" width="100" height="76" />
-            </clipPath>
-          </defs>
-
-          <style>
-            /* 1. Full Sweep ng Arrow mula dulo hanggang ulo */
-            .arrow-reveal-line {
-              stroke-dasharray: 230;
-              stroke-dashoffset: 230;
-              animation: drawFullArrow 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-            }
-
-            /* 2. Paper money lalabas at babalik paloob */
-            .money-blue {
-              animation: billInOutBlue 2s ease-in-out infinite;
-            }
-            .money-green {
-              animation: billInOutGreen 2s ease-in-out infinite;
-            }
-
-            /* 3. Subtle reaction ng wallet */
-            .wallet-group {
-              transform-origin: 112px 120px;
-              animation: walletBounce 2s ease-in-out infinite;
-            }
-
-            @keyframes drawFullArrow {
-              0% {
-                stroke-dashoffset: 230; /* Nakatago pa sa pinakadulo sa kaliwa */
-                opacity: 1;
-              }
-              55% {
-                stroke-dashoffset: 0; /* Nabuo na nang buo hanggang ulo ng arrow */
-                opacity: 1;
-              }
-              80% {
-                stroke-dashoffset: 0; /* Saglit na naka-hold habang lumalabas ang pera */
-                opacity: 1;
-              }
-              100% {
-                stroke-dashoffset: 0; /* Smooth fade out bago umulit mula una */
-                opacity: 0;
-              }
-            }
-
-            @keyframes billInOutBlue {
-              0%,
-              100% {
-                transform: translateY(16px); /* Nakatago sa loob */
-              }
-              50% {
-                transform: translateY(-14px); /* Lumalabas pataas */
-              }
-            }
-
-            @keyframes billInOutGreen {
-              0%,
-              100% {
-                transform: translateY(18px);
-              }
-              50% {
-                transform: translateY(-7px);
-              }
-            }
-
-            @keyframes walletBounce {
-              0%,
-              100% {
-                transform: scale(1, 1) translateY(0);
-              }
-              50% {
-                transform: scale(1.02, 0.98) translateY(2px);
-              }
-            }
-          </style>
-
-          <!-- SWOOSHING ARROW (Buong animation mula buntot hanggang ulo gamit ang mask) -->
-          <g mask="url(#arrowRevealMask)">
-            <path
-              d="M 28 118 
-           C 45 88, 52 72, 32 76 
-           C 58 42, 128 36, 178 58 
-           L 174 34 
-           L 214 78 
-           L 154 75 
-           L 168 65 
-           C 122 48, 65 65, 28 118 Z"
-              fill="url(#arrowGrad)"
-            />
-          </g>
-
-          <!-- PAPER MONEY SA LOOB NG WALLET -->
-          <g clip-path="url(#walletSlotClip)">
-            <!-- Likod na Blue Paper Money -->
-            <g class="money-blue">
-              <path
-                d="M 86 86 L 140 73 L 147 98 L 86 98 Z"
-                fill="#1919b3"
-                stroke="#22a7f0"
-                stroke-width="2"
-                stroke-linejoin="round"
-              />
-            </g>
-
-            <!-- Harap na Green Paper Money -->
-            <g class="money-green">
-              <rect
-                x="92"
-                y="76"
-                width="52"
-                height="24"
-                rx="2"
-                transform="rotate(-11 92 76)"
-                fill="#2ecc71"
-                stroke="#22a7f0"
-                stroke-width="1.8"
-              />
-              <circle cx="118" cy="83" r="4" fill="#fef066" />
-            </g>
-          </g>
-
-          <!-- WALLET BODY + YELLOW CLASP -->
-          <g class="wallet-group">
-            <rect
-              x="76"
-              y="84"
-              width="76"
-              height="58"
-              rx="10"
-              fill="#00c462"
-              stroke="#22a7f0"
-              stroke-width="2.2"
-            />
-
-            <path
-              d="M 130 103 H 156 V 121 H 130 A 9 9 0 0 1 130 103 Z"
-              fill="#fef066"
-              stroke="#22a7f0"
-              stroke-width="2"
-              stroke-linejoin="round"
-            />
-
-            <circle
-              cx="136"
-              cy="112"
-              r="4"
-              fill="none"
-              stroke="#22a7f0"
-              stroke-width="2"
-            />
-          </g>
-        </svg>
-      </div>
-    </div>
-    <div class="MainBody">
-      <div class="Welcome-Title">
-        <p>
-          <span style="font-size: 25px"
-            ><b>Good Day! <span id="welName">Goal-Digger</span></b></span
-          >
-        </p>
-      </div>
-      <span
-        style="
-          position: relative;
-          display: flex;
-          text-align: center;
-          justify-content: center;
-          font-weight: 900;
-          color: white;
-          font-family:
-            &quot;Gill Sans&quot;, &quot;Gill Sans MT&quot;, Calibri,
-            &quot;Trebuchet MS&quot;, sans-serif;
-          user-select: none;
-        "
-        >Enter 4-Digit MPIN</span
-      >
-      <br />
-      <div class="SignUp-Setup">
-        <input
-          type="text"
-          maxlength="1"
-          class="pin-Input"
-          id="pin-Input-1"
-          onkeypress="return event.charCode >= 48 && event.charCode <= 57;"
-          readonly
-        />
-        <input
-          type="text"
-          maxlength="1"
-          class="pin-Input"
-          id="pin-Input-2"
-          onkeypress="return event.charCode >= 48 && event.charCode <= 57;"
-          readonly
-        />
-        <input
-          type="text"
-          maxlength="1"
-          class="pin-Input"
-          id="pin-Input-3"
-          onkeypress="return event.charCode >= 48 && event.charCode <= 57;"
-          readonly
-        />
-        <input
-          type="text"
-          maxlength="1"
-          class="pin-Input"
-          id="pin-Input-4"
-          onkeypress="return event.charCode >= 48 && event.charCode <= 57;"
-          readonly
-        />
-      </div>
-      <span id="timeRemaining" class="timer"></span>
-      <div class="ButtonSystem">
-        <button class="passcodeBtn" id="passcodeBtn" onclick="enterPass(event)">
-          Enter Passcode
-        </button>
-      </div>
-      <div class="CustomKeyboard" id="CustomKeyboard">
-        <div class="KeyboardBtn">
-          <button class="KeyBtn" type="button" onclick="pressKey('1')">
-            1
-          </button>
-          <button class="KeyBtn" type="button" onclick="pressKey('2')">
-            2
-          </button>
-          <button class="KeyBtn" type="button" onclick="pressKey('3')">
-            3
-          </button>
-          <button class="KeyBtn" type="button" onclick="pressKey('4')">
-            4
-          </button>
-          <button class="KeyBtn" type="button" onclick="pressKey('5')">
-            5
-          </button>
-          <button class="KeyBtn" type="button" onclick="pressKey('6')">
-            6
-          </button>
-          <button class="KeyBtn" type="button" onclick="pressKey('7')">
-            7
-          </button>
-          <button class="KeyBtn" type="button" onclick="pressKey('8')">
-            8
-          </button>
-          <button class="KeyBtn" type="button" onclick="pressKey('9')">
-            9
-          </button>
-          <br />
-          <button class="KeyBtn" type="button" onclick="pressKey('0')">
-            0
-          </button>
-          <button
-            type="button"
-            class="action-Btn"
-            id="action-Btn"
-            onclick="deleteKey()"
-          >
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path
-                d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"
-              ></path>
-              <line x1="18" y1="9" x2="12" y2="15"></line>
-              <line x1="12" y1="9" x2="18" y2="15"></line>
-            </svg>
-          </button>
-        </div>
-      </div>
-      <div class="notaccWrap" id="notaccWrp">
-        <svg
-          onclick="closeWrapacc()"
-          style="position: absolute; top: 15px; right: 20px; cursor: pointer"
-          xmlns="http://www.w3.org/2000/svg"
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="black"
-          stroke-width="2.25"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          class="lucide lucide-x preview-icon"
-        >
-          <path d="M18 6 6 18" />
-          <path d="m6 6 12 12" />
-        </svg>
-        <span
-          style="
-            position: relative;
-            align-items: center;
-            justify-content: center;
-          "
-        >
-          <svg
-            style="background: yellow; padding: 10px; border-radius: 20px"
-            xmlns="http://www.w3.org/2000/svg"
-            width="60"
-            height="60"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="black"
-            stroke-width="2.25"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="lucide lucide-triangle-exclamation-point preview-icon"
-          >
-            <path
-              d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"
-            />
-            <path d="M12 9v4" />
-            <path d="M12 17h.01" />
-          </svg>
-          <br />
-          <span style="font-size: 30px; font-weight: 900"
-            >Account not found!</span
-          >
-        </span>
-        <p>
-          It seems you dont have an official enrolled account existing in our
-          system. To proceed, please create your new account.
-          <br /><br />
-          <span
-            style="color: #d4af37; font-weight: 700; cursor: pointer"
-            onclick="nextToPage()"
-            >Create an account.</span
-          >
-        </p>
-      </div>
-
-      <div class="notaccWrap" id="notaccWrp2">
-        <svg
-          onclick="closeWrapacc()"
-          style="position: absolute; top: 15px; right: 20px; cursor: pointer"
-          xmlns="http://www.w3.org/2000/svg"
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="black"
-          stroke-width="2.25"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          class="lucide lucide-x preview-icon"
-        >
-          <path d="M18 6 6 18" />
-          <path d="m6 6 12 12" />
-        </svg>
-        <span
-          style="
-            position: relative;
-            align-items: center;
-            justify-content: center;
-          "
-        >
-          <svg
-            style="background: yellow; padding: 10px; border-radius: 20px"
-            xmlns="http://www.w3.org/2000/svg"
-            width="60"
-            height="60"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="black"
-            stroke-width="2.25"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="lucide lucide-key-round preview-icon"
-          >
-            <path
-              d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"
-            />
-            <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />
-          </svg>
-          <br />
-          <span style="font-size: 30px; font-weight: 900"
-            >Passcode is incorrect!</span
-          >
-        </span>
-        <span id="attemptsCode"></span>
-        <p>
-          You inputted an incorrect passcode. Make sure to check your typed
-          digit code to ensure the correct passcode.
-        </p>
-      </div>
-
-      <div class="notaccWrap" id="notaccWrp3">
-        <svg
-          onclick="closeWrapacc()"
-          style="position: absolute; top: 15px; right: 20px; cursor: pointer"
-          xmlns="http://www.w3.org/2000/svg"
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="black"
-          stroke-width="2.25"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          class="lucide lucide-x preview-icon"
-        >
-          <path d="M18 6 6 18" />
-          <path d="m6 6 12 12" />
-        </svg>
-        <span
-          style="
-            position: relative;
-            align-items: center;
-            justify-content: center;
-          "
-        >
-          <svg
-            style="background: yellow; padding: 10px; border-radius: 20px"
-            xmlns="http://www.w3.org/2000/svg"
-            width="60"
-            height="60"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="black"
-            stroke-width="2.25"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="lucide lucide-square-arrow-right-enter preview-icon"
-          >
-            <path d="M3 12h10" />
-            <path
-              d="M3 8V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3"
-            />
-            <path d="m9 16 4-4-4-4" />
-          </svg>
-          <br />
-          <span style="font-size: 30px; font-weight: 900"
-            >Sign Up is required!</span
-          >
-        </span>
-        <p>
-          Your account is not yet registered. Before to continue, please make
-          sure to create an account first and signin it.
-          <br /><br />
-          <span
-            onclick="conLog()"
-            style="color: #d4af37; cursor: pointer; font-weight: 700"
-            >Sign Up now!</span
-          >
-        </p>
-      </div>
-
-      <div class="notaccWrap" id="attemptsFailed">
-        <svg
-          onclick="closeWrapacc()"
-          style="position: absolute; top: 15px; right: 20px; cursor: pointer"
-          xmlns="http://www.w3.org/2000/svg"
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="black"
-          stroke-width="2.25"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          class="lucide lucide-x preview-icon"
-        >
-          <path d="M18 6 6 18" />
-          <path d="m6 6 12 12" />
-        </svg>
-        <span
-          style="
-            position: relative;
-            align-items: center;
-            justify-content: center;
-          "
-        >
-          <svg
-            style="background: yellow; padding: 10px; border-radius: 20px"
-            xmlns="http://www.w3.org/2000/svg"
-            width="60"
-            height="60"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="black"
-            stroke-width="2.25"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="lucide lucide-badge-x preview-icon"
-          >
-            <path
-              d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76"
-            />
-            <line x1="15" x2="9" y1="9" y2="15" />
-            <line x1="9" x2="15" y1="9" y2="15" />
-          </svg>
-          <br />
-          <span style="font-size: 30px; font-weight: 900">You're blocked!</span>
-        </span>
-        <p>
-          For your security, login is locked for 5 minutes due to multiple
-          failed attempts.
-        </p>
-      </div>
+    <div class="mainBody">
+      <img type="image/png" src="PSBB.png" width="200px" height="200px" />
+      <h1>Enroll an account</h1>
+      <a href="loginPage.html" style="text-decoration: none; color: #ffffff; background: #d4af37; padding: 10px; border-radius: 20px; font-weight: 700;">Create an account</a>
     </div>
     <script src="index.js"></script>
   </body>

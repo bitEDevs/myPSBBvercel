@@ -25,10 +25,10 @@
 
   const routeMap = {
   "": "welcome", // <-- Dati ay "auth", gawing "welcome" para tugma sa ladingIndex.html
-  "ladingIndex": "welcome",
-  "ladingIndex.html": "welcome",
-  "index": "auth",
-  "index.html": "auth",
+  "index": "welcome",
+  "index.html": "welcome",
+  "index2": "auth",
+  "index2.html": "auth",
   "dashboard": "portal",
   "dashboard.html": "portal",
   "loginPage": "access",
