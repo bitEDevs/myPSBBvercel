@@ -308,7 +308,7 @@ async function checkComplete() {
     if (data.success) {
       successAttempts();
       hide("timeRemaining");
-      window.location.replace("dashboard.html");
+      window.location.replace("/dashboard.html");
       return;
     }
 
@@ -318,7 +318,7 @@ async function checkComplete() {
     if (response.status === 403) {
       // Walang token o expired na: kailangan mag-sign in ulit
       localStorage.removeItem("currentUser");
-      window.location.replace("loginPage.html");
+      window.location.replace("/loginPage.html");
     } else if (response.status === 404) {
       show("notaccWrp");
       localStorage.removeItem("currentUser");
@@ -341,7 +341,7 @@ async function checkComplete() {
 }
 
 function conLog() {
-  window.location.replace("loginPage.html");
+  window.location.replace("/loginPage.html");
 }
 
 function rediLog() {
@@ -384,7 +384,7 @@ if (keyboard && passBtn) {
 }
 
 function nextToPage() {
-  window.location.replace("loginPage.html");
+  window.location.replace("/loginPage.html");
 }
 
 // 3. LOGIN PAGE SECTION (Tatakbo lang kung nasa loginPage.html)
@@ -582,7 +582,7 @@ async function handleSignIn(event) {
         "currentUser",
         JSON.stringify({ ...data.user, token: data.token }),
       );
-      window.location.replace("index.html");
+      window.location.replace("/index2.html");
       return;
     }
 
@@ -803,7 +803,7 @@ if (resetPassForm) {
         showToast("Password updated successfully!");
         resetPassForm.reset();
         setTimeout(() => {
-          window.location.replace("loginPage.html");
+          window.location.replace("/loginPage.html");
           hide("notaccWrp1");
           show("notaccWrp2");
         }, 1500);
@@ -820,13 +820,13 @@ if (resetPassForm) {
 }
 
 function forget() {
-  window.location.replace("email.html");
+  window.location.replace("/email.html");
 }
 
 (async () => {
   // 1. Pigilan ang loop kung nasa landing/login page na ang user
   const currentPage = window.location.pathname.split("/").pop();
-  if (currentPage === "ladingIndex.html" || currentPage === "loginPage.html") {
+  if (currentPage === "/index.html" || currentPage === "/loginPage.html") {
     return;
   }
 
@@ -835,7 +835,7 @@ function forget() {
 
     // 2. Kung walang token, redirect agad nang hindi na nagfe-fetch
     if (!user || !user.token) {
-      window.location.replace("index.html");
+      window.location.replace("/index.html");
       return;
     }
 
@@ -846,7 +846,7 @@ function forget() {
     // 3. I-redirect lang kung explicit na unauthorized (401/403), hindi pag nag-timeout ang Render
     if (res.status === 401 || res.status === 403) {
       localStorage.removeItem("currentUser");
-      window.location.replace("index.html");
+      window.location.replace("/index.html");
     }
   } catch (err) {
     console.error("JWT check failed:", err);
