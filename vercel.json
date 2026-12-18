@@ -1,12 +1,10 @@
 {
-  "cleanUrls": true,
   "rewrites": [
-    { "source": "/", "destination": "/index.html" },
-    { "source": "/s/auth/:path*", "destination": "/index2.html" },
-    { "source": "/s/portal/:path*", "destination": "/dashboard.html" },
-    { "source": "/s/access/:path*", "destination": "/loginPage.html" },
-    { "source": "/s/verify/:path*", "destination": "/email.html" },
-    { "source": "/s/recover/:path*", "destination": "/resetPass.html" },
-    { "source": "/s/welcome/:path*", "destination": "/ladingIndex.html" }
+    { "source": "/s/welcome/(.*)", "destination": "/index.html" },
+    { "source": "/s/auth/(.*)", "destination": "/index2.html" },
+    { "source": "/s/portal/(.*)", "destination": "/dashboard.html" },
+    { "source": "/s/access/(.*)", "destination": "/loginPage.html" },
+    { "source": "/s/verify/(.*)", "destination": "/email.html" },
+    { "source": "/s/recover/(.*)", "destination": "/resetPass.html" }
   ]
 }
