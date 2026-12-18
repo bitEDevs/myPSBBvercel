@@ -24,20 +24,20 @@
   const page = path.split("/").pop();
 
   const routeMap = {
-    "": "auth",
-    "index": "auth",
-    "index.html": "auth",
-    "dashboard": "portal",
-    "dashboard.html": "portal",
-    "loginPage": "access",
-    "loginPage.html": "access",
-    "email": "verify",
-    "email.html": "verify",
-    "resetPass": "recover",
-    "resetPass.html": "recover",
-    "ladingIndex": "welcome",
-    "ladingIndex.html": "welcome"
-  };
+  "": "welcome", // <-- Dati ay "auth", gawing "welcome" para tugma sa ladingIndex.html
+  "ladingIndex": "welcome",
+  "ladingIndex.html": "welcome",
+  "index": "auth",
+  "index.html": "auth",
+  "dashboard": "portal",
+  "dashboard.html": "portal",
+  "loginPage": "access",
+  "loginPage.html": "access",
+  "email": "verify",
+  "email.html": "verify",
+  "resetPass": "recover",
+  "resetPass.html": "recover"
+};
 
   let prefix = routeMap[page];
 
