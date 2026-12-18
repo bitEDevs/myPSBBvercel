@@ -1,6 +1,7 @@
 {
   "cleanUrls": true,
   "rewrites": [
+    { "source": "/", "destination": "/ladingIndex.html" },
     { "source": "/s/auth/:path*", "destination": "/index.html" },
     { "source": "/s/portal/:path*", "destination": "/dashboard.html" },
     { "source": "/s/access/:path*", "destination": "/loginPage.html" },
