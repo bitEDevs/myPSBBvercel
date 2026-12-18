@@ -1,3 +1,56 @@
+(function maskUrlPro() {
+  const isLocal =
+    window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1";
+
+  const array = new Uint8Array(64);
+  window.crypto.getRandomValues(array);
+  const longHex = Array.from(array, (b) => b.toString(16).padStart(2, "0")).join("");
+  const randomUuid = crypto.randomUUID().replace(/-/g, "");
+  const extraToken = `${longHex}${randomUuid}`;
+
+  // 1. Kung nasa LOCALHOST / Live Server ka (walang vercel.json support):
+  if (isLocal) {
+    window.history.replaceState(
+      null,
+      "",
+      `${window.location.pathname}?sid=${extraToken}&v=${Date.now().toString(36)}`
+    );
+    return;
+  }
+
+  // 2. Kung nasa LIVE VERCEL SITE na (gagana ang vercel.json rewrites):
+  const path = window.location.pathname;
+  const page = path.split("/").pop();
+
+  const routeMap = {
+    "": "auth",
+    "index": "auth",
+    "index.html": "auth",
+    "dashboard": "portal",
+    "dashboard.html": "portal",
+    "loginPage": "access",
+    "loginPage.html": "access",
+    "email": "verify",
+    "email.html": "verify",
+    "resetPass": "recover",
+    "resetPass.html": "recover",
+    "ladingIndex": "welcome",
+    "ladingIndex.html": "welcome"
+  };
+
+  let prefix = routeMap[page];
+
+  if (!prefix && path.startsWith("/s/")) {
+    prefix = path.split("/")[2];
+  }
+
+  if (prefix) {
+    const newUrl = `/s/${prefix}/${extraToken}?sid=${randomUuid}&v=${Date.now().toString(36)}`;
+    window.history.replaceState(null, "", newUrl);
+  }
+})();
+
 const API_URL = "https://mypsbbbackend.onrender.com";
 
 // ---------- Helpers ----------
@@ -142,7 +195,7 @@ function capitalizeWords(input) {
   input.addEventListener("input", function () {
     const cursorPos = this.selectionStart;
     this.value = this.value.replace(/(^\w|\s\w|-\w)/g, (letter) =>
-      letter.toUpperCase()
+      letter.toUpperCase(),
     );
     this.setSelectionRange(cursorPos, cursorPos);
   });
@@ -157,19 +210,38 @@ window.addEventListener("load", function () {
 const pinBoxes = document.querySelectorAll(".pin-Input");
 const keyboard = document.querySelector(".CustomKeyboard");
 const passBtn = $("passcodeBtn");
+const delBtn = $("action-Btn");
 let closeTimer;
 let isVerifying = false;
 
-// Check agad pagka-load ng page kung naka-lock pa ang passcode
-if (
-  pinBoxes.length > 0 &&
-  (wrongAttempts >= MAX_ATTEMPTS || localStorage.getItem("unlockTime"))
-) {
-  pinBoxblocked();
-  show("attemptsFailed");
-  show("timeRemaining");
-  startLockTimer();
+function updatePin() {
+  let hasVal = false;
+  pinBoxes.forEach((dot) => {
+    if (dot.value !== "") {
+      dot.classList.add("active");
+      hasVal = true;
+    } else {
+      dot.classList.remove("active");
+    }
+  });
+  if (delBtn) {
+    delBtn.style.visibility = hasVal ? "visible" : "hidden";
+  }
 }
+
+pinBoxes.forEach((input, index) => {
+  input.addEventListener("input", (e) => {
+    if (input.value !== "") {
+      input.classList.add("active");
+
+      if (index < input.length - 1) {
+        pinBoxes[index + 1].focus();
+      }
+    } else {
+      input.classList.remove("active");
+    }
+  });
+});
 
 function pressKey(num) {
   if (wrongAttempts >= MAX_ATTEMPTS) return;
@@ -184,6 +256,7 @@ function pressKey(num) {
       break;
     }
   }
+  updatePin();
 }
 
 function deleteKey() {
@@ -195,6 +268,7 @@ function deleteKey() {
       break;
     }
   }
+  updatePin();
 }
 
 async function checkComplete() {
@@ -730,8 +804,8 @@ if (resetPassForm) {
         resetPassForm.reset();
         setTimeout(() => {
           window.location.replace("loginPage.html");
-          hide("notaccWrp1")
-          show("notaccWrp2")
+          hide("notaccWrp1");
+          show("notaccWrp2");
         }, 1500);
       } else {
         showToast(data.message || "Failed to update password.");
@@ -748,3 +822,33 @@ if (resetPassForm) {
 function forget() {
   window.location.replace("email.html");
 }
+
+(async () => {
+  // 1. Pigilan ang loop kung nasa landing/login page na ang user
+  const currentPage = window.location.pathname.split("/").pop();
+  if (currentPage === "ladingIndex.html" || currentPage === "loginPage.html") {
+    return;
+  }
+
+  try {
+    const user = JSON.parse(localStorage.getItem("currentUser"));
+
+    // 2. Kung walang token, redirect agad nang hindi na nagfe-fetch
+    if (!user || !user.token) {
+      window.location.replace("ladingIndex.html");
+      return;
+    }
+
+    const res = await fetch(JWT_ENDPOINT, {
+      headers: { Authorization: `Bearer ${user.token}` },
+    });
+
+    // 3. I-redirect lang kung explicit na unauthorized (401/403), hindi pag nag-timeout ang Render
+    if (res.status === 401 || res.status === 403) {
+      localStorage.removeItem("currentUser");
+      window.location.replace("ladingIndex.html");
+    }
+  } catch (err) {
+    console.error("JWT check failed:", err);
+  }
+})();

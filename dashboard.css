@@ -24,3 +24,163 @@
     opacity: 1;
   }
 }
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+  /* Blues - Para sa Trust at Stability */
+  --ocean-trust: #1d4ed8; /* Blue */
+  --sky-breeze: #60a5fa; /* Light Blue */
+  --midnight-vault: #0f172a; /* Navy Blue */
+
+  /* Green - Para sa Growth at Ipon */
+  --emerald-wealth: #15803d; /* Green */
+
+  /* Gold & Yellow - Para sa Prosperity at Highlights */
+  --royal-bullion: #d4af37; /* Gold */
+  --sunlit-coin: #facc15; /* Yellow */
+
+  /* Neutrals */
+  --pure-pearl: #ffffff;
+  --pure-coal: #000000;
+  --cloud-canvas: #f8fafc;
+}
+
+body {
+  margin: 0;
+}
+
+.balBody {
+  background-color: var(--midnight-vault);
+  background-image:
+    radial-gradient(
+      circle at 15% 20%,
+      rgba(29, 78, 216, 0.55) 0%,
+      transparent 45%
+    ),
+    /* Ocean Blue glow */
+    radial-gradient(
+        circle at 85% 30%,
+        rgba(21, 128, 61, 0.5) 0%,
+        transparent 50%
+      ),
+    /* Emerald Green glow */
+    radial-gradient(
+        circle at 75% 85%,
+        rgba(212, 175, 55, 0.35) 0%,
+        transparent 45%
+      ); /* Gold Yellow glow */
+  padding: 20px;
+  border-radius: 20px;
+  margin: 10px;
+}
+
+.balCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  color: var(--pure-pearl);
+  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  font-size: 20px;
+  padding-left: 20px;
+  color: var(--royal-bullion);
+}
+
+.acInfo {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  right: 0;
+  bottom: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--sunlit-coin);
+  text-align: right;
+}
+
+.amountBal {
+  font-size: 30px;
+  font-weight: 900;
+}
+
+.toggleBtn {
+  position: absolute;
+
+}
+
+.balbodyToggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.toggleBtn {
+  position: relative;
+  display: flex;
+  text-align: center;
+  background: none;
+  border: none;
+  color: var(--royal-bullion);
+  cursor: pointer;
+  margin-left: 5px;
+  outline: none;
+}
+
+.btnsFeature {
+  position: relative;
+  display: flex;
+  width: max-content;
+  margin: auto;
+  padding: 10px;
+  gap: 50px;
+}
+
+.btnDep, .btnWith {
+  display: flex;
+  position: relative;
+  height: 8vh;
+  width: 40vw;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  gap: 5px;
+  cursor: pointer;
+  background: var(--ocean-trust);
+  color: var(--royal-bullion);
+  outline: none;
+  border: solid 2px var(--sunlit-coin);
+  border-radius: 50px;
+}
+
+.setBtn {
+  position: fixed;
+  bottom: 10px;
+  margin: auto;
+  width: 100%;
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  background: var(--pure-pearl);
+  border-top: var(--pure-coal) solid 1px;
+}
+
+.navBtn {
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  align-items: center;
+  border: none;
+  width: max-content;
+  margin: auto;
+  background: none;
+  outline: none;
+  cursor: pointer;
+  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  font-weight: 500;
+}

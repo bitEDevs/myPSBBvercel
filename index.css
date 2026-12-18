@@ -85,8 +85,17 @@ body {
   justify-content: center;
   align-items: center;
   font-family: Arial, Helvetica, sans-serif;
-  font-size: 50px;
+  font-size: 20px;
   pointer-events: none;
+  color: transparent;
+}
+
+.pin-Input:focus {
+  transform: scale(0.15);
+}
+
+.pin-Input.active {
+  background-color:var(--pure-pearl); 
 }
 
 .passcodeBtn {
@@ -188,6 +197,10 @@ body {
   border: transparent;
   background: transparent;
   cursor: pointer;
+}
+
+.action-Btn {
+  visibility: hidden;
 }
 
 .psbb-icon-loaders {

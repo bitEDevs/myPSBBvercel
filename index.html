@@ -195,7 +195,9 @@
     <div class="MainBody">
       <div class="Welcome-Title">
         <p>
-          <span style="font-size: 25px"><b>Good Day! <span id="welName">Goal-Digger</span></b></span>
+          <span style="font-size: 25px"
+            ><b>Good Day! <span id="welName">Goal-Digger</span></b></span
+          >
         </p>
       </div>
       <span
@@ -216,7 +218,7 @@
       <br />
       <div class="SignUp-Setup">
         <input
-          type="password"
+          type="text"
           maxlength="1"
           class="pin-Input"
           id="pin-Input-1"
@@ -224,7 +226,7 @@
           readonly
         />
         <input
-          type="password"
+          type="text"
           maxlength="1"
           class="pin-Input"
           id="pin-Input-2"
@@ -232,7 +234,7 @@
           readonly
         />
         <input
-          type="password"
+          type="text"
           maxlength="1"
           class="pin-Input"
           id="pin-Input-3"
@@ -240,7 +242,7 @@
           readonly
         />
         <input
-          type="password"
+          type="text"
           maxlength="1"
           class="pin-Input"
           id="pin-Input-4"
@@ -287,7 +289,12 @@
           <button class="KeyBtn" type="button" onclick="pressKey('0')">
             0
           </button>
-          <button type="button" class="action-Btn" onclick="deleteKey()">
+          <button
+            type="button"
+            class="action-Btn"
+            id="action-Btn"
+            onclick="deleteKey()"
+          >
             <svg
               width="24"
               height="24"
@@ -308,64 +315,232 @@
         </div>
       </div>
       <div class="notaccWrap" id="notaccWrp">
-        <svg onclick="closeWrapacc()" style="position: absolute; top: 15px; right: 20px; cursor: pointer;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x preview-icon"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-        <span style="position: relative; align-items: center; justify-content: center;"
-          >
-          <svg style="background: yellow; padding: 10px; border-radius: 20px;" xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-triangle-exclamation-point preview-icon"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
-         <br>
-          <span style="font-size: 30px; font-weight: 900;">Account not found!</span>
-          </span
+        <svg
+          onclick="closeWrapacc()"
+          style="position: absolute; top: 15px; right: 20px; cursor: pointer"
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="black"
+          stroke-width="2.25"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="lucide lucide-x preview-icon"
         >
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+        <span
+          style="
+            position: relative;
+            align-items: center;
+            justify-content: center;
+          "
+        >
+          <svg
+            style="background: yellow; padding: 10px; border-radius: 20px"
+            xmlns="http://www.w3.org/2000/svg"
+            width="60"
+            height="60"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="black"
+            stroke-width="2.25"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-triangle-exclamation-point preview-icon"
+          >
+            <path
+              d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"
+            />
+            <path d="M12 9v4" />
+            <path d="M12 17h.01" />
+          </svg>
+          <br />
+          <span style="font-size: 30px; font-weight: 900"
+            >Account not found!</span
+          >
+        </span>
         <p>
           It seems you dont have an official enrolled account existing in our
           system. To proceed, please create your new account.
-          <br><br>
-          <span style="color: #d4af37; font-weight: 700; cursor: pointer;" onclick="nextToPage()">Create an account.</span>
+          <br /><br />
+          <span
+            style="color: #d4af37; font-weight: 700; cursor: pointer"
+            onclick="nextToPage()"
+            >Create an account.</span
+          >
         </p>
       </div>
 
       <div class="notaccWrap" id="notaccWrp2">
-        <svg onclick="closeWrapacc()" style="position: absolute; top: 15px; right: 20px; cursor: pointer;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x preview-icon"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-        <span style="position: relative; align-items: center; justify-content: center;"
-          >
-          <svg style="background: yellow; padding: 10px; border-radius: 20px;" xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-key-round preview-icon"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg>
-          <br>
-          <span style="font-size: 30px; font-weight: 900;">Passcode is incorrect!</span>
-          </span
+        <svg
+          onclick="closeWrapacc()"
+          style="position: absolute; top: 15px; right: 20px; cursor: pointer"
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="black"
+          stroke-width="2.25"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="lucide lucide-x preview-icon"
         >
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+        <span
+          style="
+            position: relative;
+            align-items: center;
+            justify-content: center;
+          "
+        >
+          <svg
+            style="background: yellow; padding: 10px; border-radius: 20px"
+            xmlns="http://www.w3.org/2000/svg"
+            width="60"
+            height="60"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="black"
+            stroke-width="2.25"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-key-round preview-icon"
+          >
+            <path
+              d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"
+            />
+            <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />
+          </svg>
+          <br />
+          <span style="font-size: 30px; font-weight: 900"
+            >Passcode is incorrect!</span
+          >
+        </span>
         <span id="attemptsCode"></span>
         <p>
-          You inputted an incorrect passcode. Make sure to check your typed digit code to ensure the correct passcode.
+          You inputted an incorrect passcode. Make sure to check your typed
+          digit code to ensure the correct passcode.
         </p>
       </div>
 
       <div class="notaccWrap" id="notaccWrp3">
-        <svg onclick="closeWrapacc()" style="position: absolute; top: 15px; right: 20px; cursor: pointer;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x preview-icon"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-        <span style="position: relative; align-items: center; justify-content: center;"
-          >
-          <svg style="background: yellow; padding: 10px; border-radius: 20px;" xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-square-arrow-right-enter preview-icon"><path d="M3 12h10"/><path d="M3 8V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3"/><path d="m9 16 4-4-4-4"/></svg>
-          <br>
-          <span style="font-size: 30px; font-weight: 900;">Sign Up is required!</span>
-          </span
+        <svg
+          onclick="closeWrapacc()"
+          style="position: absolute; top: 15px; right: 20px; cursor: pointer"
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="black"
+          stroke-width="2.25"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="lucide lucide-x preview-icon"
         >
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+        <span
+          style="
+            position: relative;
+            align-items: center;
+            justify-content: center;
+          "
+        >
+          <svg
+            style="background: yellow; padding: 10px; border-radius: 20px"
+            xmlns="http://www.w3.org/2000/svg"
+            width="60"
+            height="60"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="black"
+            stroke-width="2.25"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-square-arrow-right-enter preview-icon"
+          >
+            <path d="M3 12h10" />
+            <path
+              d="M3 8V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3"
+            />
+            <path d="m9 16 4-4-4-4" />
+          </svg>
+          <br />
+          <span style="font-size: 30px; font-weight: 900"
+            >Sign Up is required!</span
+          >
+        </span>
         <p>
-          Your account is not yet registered. Before to continue, please make sure to create an account first and signin it.
-          <br><br>
-          <span onclick="conLog()" style="color: #d4af37; cursor: pointer; font-weight: 700;">Sign Up now!</span>
+          Your account is not yet registered. Before to continue, please make
+          sure to create an account first and signin it.
+          <br /><br />
+          <span
+            onclick="conLog()"
+            style="color: #d4af37; cursor: pointer; font-weight: 700"
+            >Sign Up now!</span
+          >
         </p>
       </div>
 
       <div class="notaccWrap" id="attemptsFailed">
-        <svg onclick="closeWrapacc()" style="position: absolute; top: 15px; right: 20px; cursor: pointer;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x preview-icon"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-        <span style="position: relative; align-items: center; justify-content: center;"
-          >
-          <svg style="background: yellow; padding: 10px; border-radius: 20px;" xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-badge-x preview-icon"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76"/><line x1="15" x2="9" y1="9" y2="15"/><line x1="9" x2="15" y1="9" y2="15"/></svg>
-          <br>
-          <span style="font-size: 30px; font-weight: 900;">You're blocked!</span>
-          </span
+        <svg
+          onclick="closeWrapacc()"
+          style="position: absolute; top: 15px; right: 20px; cursor: pointer"
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="black"
+          stroke-width="2.25"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="lucide lucide-x preview-icon"
         >
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+        <span
+          style="
+            position: relative;
+            align-items: center;
+            justify-content: center;
+          "
+        >
+          <svg
+            style="background: yellow; padding: 10px; border-radius: 20px"
+            xmlns="http://www.w3.org/2000/svg"
+            width="60"
+            height="60"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="black"
+            stroke-width="2.25"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-badge-x preview-icon"
+          >
+            <path
+              d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76"
+            />
+            <line x1="15" x2="9" y1="9" y2="15" />
+            <line x1="9" x2="15" y1="9" y2="15" />
+          </svg>
+          <br />
+          <span style="font-size: 30px; font-weight: 900">You're blocked!</span>
+        </span>
         <p>
-          For your security, login is locked for 5 minutes due to multiple failed attempts.
+          For your security, login is locked for 5 minutes due to multiple
+          failed attempts.
         </p>
       </div>
     </div>
