@@ -835,7 +835,7 @@ function forget() {
 
     // 2. Kung walang token, redirect agad nang hindi na nagfe-fetch
     if (!user || !user.token) {
-      window.location.replace("ladingIndex.html");
+      window.location.replace("index.html");
       return;
     }
 
@@ -846,7 +846,7 @@ function forget() {
     // 3. I-redirect lang kung explicit na unauthorized (401/403), hindi pag nag-timeout ang Render
     if (res.status === 401 || res.status === 403) {
       localStorage.removeItem("currentUser");
-      window.location.replace("ladingIndex.html");
+      window.location.replace("index.html");
     }
   } catch (err) {
     console.error("JWT check failed:", err);
