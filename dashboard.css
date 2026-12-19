@@ -337,3 +337,274 @@ body {
     transform: translateY(-20px);
   }
 }
+
+
+/* ===== PSBB MODERN NOTIFICATION CENTER ===== */
+
+.notification-section {
+  width: 100%;
+  max-width: 900px;
+  margin: 30px auto;
+  padding: 24px;
+  box-sizing: border-box;
+  color: #f1f5f9;
+  font-family: "Segoe UI", sans-serif;
+}
+
+.notification-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 25px;
+}
+
+.notification-eyebrow {
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 700;
+  color: #d4af37;
+}
+
+.notification-heading h2 {
+  font-size: 27px;
+  margin: 8px 0;
+  font-weight: 750;
+}
+
+.notification-heading p {
+  color: #94a3b8;
+  font-size: 13px;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.mark-read-btn {
+  background: linear-gradient(135deg, #1e3a8a, #172554);
+  border: 1px solid #35518a;
+  color: #bfdbfe;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.mark-read-btn:hover {
+  transform: translateY(-2px);
+  background: #1d4ed8;
+}
+
+.notification-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-bottom: 20px;
+}
+
+.notification-filter {
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid #25334b;
+  background: #0f172a;
+  color: #94a3b8;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.notification-filter:hover {
+  color: #fff;
+  border-color: #64748b;
+}
+
+.notification-filter.active {
+  background: linear-gradient(135deg, #1d4ed8, #172554);
+  border-color: #3b82f6;
+  color: #fff;
+}
+
+.notification-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.notification-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid #1e293b;
+  background: linear-gradient(145deg, #111c32, #0b1222);
+  position: relative;
+  transition: 0.25s;
+  box-sizing: border-box;
+}
+
+.notification-card:hover {
+  border-color: #344b70;
+  transform: translateY(-2px);
+}
+
+.notification-card.unread {
+  border-left: 4px solid #3b82f6;
+  background: linear-gradient(145deg, #152642, #0d1729);
+}
+
+.notification-icon {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  font-size: 22px;
+  background: #1e293b;
+}
+
+.notification-icon.received {
+  color: #4ade80;
+  background: #123126;
+}
+
+.notification-icon.sent {
+  color: #fb7185;
+  background: #351a28;
+}
+
+.notification-icon.announcement {
+  color: #facc15;
+  background: #332b14;
+}
+
+.notification-icon.system {
+  color: #c4b5fd;
+  background: #292044;
+}
+
+.notification-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.notification-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.notification-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #f8fafc;
+  overflow-wrap: anywhere;
+}
+
+.notification-date {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.notification-body {
+  color: #cbd5e1;
+  font-size: 14px;
+  line-height: 1.7;
+  margin-top: 9px;
+  overflow-wrap: anywhere;
+}
+
+.notification-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.notification-tag {
+  font-size: 11px;
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: #1e293b;
+  color: #94a3b8;
+}
+
+.notification-message {
+  color: #94a3b8;
+  font-size: 13px;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+
+.notification-empty,
+.notification-error {
+  padding: 30px 20px;
+  text-align: center;
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 16px;
+  color: #94a3b8;
+}
+
+.notification-loading {
+  padding: 25px;
+  text-align: center;
+  color: #94a3b8;
+}
+
+.notification-spinner {
+  width: 25px;
+  height: 25px;
+  display: inline-block;
+  border: 3px solid #1e293b;
+  border-top-color: #d4af37;
+  border-radius: 50%;
+  animation: notifSpin 0.8s linear infinite;
+}
+
+@keyframes notifSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 600px) {
+  .notification-section {
+    padding: 15px;
+  }
+
+  .notification-heading h2 {
+    font-size: 23px;
+  }
+
+  .notification-card {
+    padding: 15px;
+    gap: 12px;
+  }
+
+  .notification-icon {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    font-size: 18px;
+  }
+
+  .notification-title {
+    font-size: 14px;
+  }
+
+  .notification-body {
+    font-size: 13px;
+  }
+
+  .notification-date {
+    font-size: 10px;
+  }
+}
+

@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
   <head>
@@ -11,7 +12,7 @@
   <body>
     <!-- INBOX CONTENT -->
     <main class="inbox-container">
-      <h1 class="headerT">Inbox </h1>
+      <h1 class="headerT">Inbox</h1>
 
       <!-- FILTER BUTTONS -->
       <section class="inbox-filters">
@@ -19,9 +20,7 @@
 
         <button class="filterBtn" data-filter="general">General</button>
 
-        <button class="filterBtn" data-filter="express_send">
-          Send Money
-        </button>
+        <button class="filterBtn" data-filter="express_send">Send Money</button>
 
         <button class="filterBtn" data-filter="money_received">
           Money Received
@@ -30,7 +29,9 @@
 
       <!-- INBOX ACTIONS -->
       <section class="inbox-actions">
-        <button class="actBtn" id="markAllReadBtn">☑ Mark All as Read</button>
+        <button class="actBtn" id="markAllReadBtn">
+          ☑ Mark All as Read
+        </button>
 
         <button class="actBtn" id="refreshInboxBtn">⟲</button>
       </section>
@@ -39,81 +40,190 @@
       <section class="inbox-summary">
         <p>Unread: <span id="unreadCount">0</span></p>
       </section>
+
       <div class="InboxMain">
 
-         <!-- STATUS -->
-      <div id="inboxStatus">Loading notifications...</div>
+        <!-- STATUS -->
+        <div id="inboxStatus">Loading notifications...</div>
 
-      <!-- EMPTY INBOX -->
-      <section id="emptyInbox" hidden>
-        <div><svg xmlns="http://w3.org" width="100" height="100" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <!-- Main Gold Gradient -->
-    <linearGradient id="goldMain" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FEF08A" />
-      <stop offset="35%" stop-color="#F59E0B" />
-      <stop offset="75%" stop-color="#D97706" />
-      <stop offset="100%" stop-color="#92400E" />
-    </linearGradient>
+        <!-- EMPTY INBOX -->
+        <section id="emptyInbox" hidden>
+          <div>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="100"
+              height="100"
+              viewBox="0 0 64 64"
+              fill="none"
+            >
+              <defs>
+                <!-- Main Gold Gradient -->
+                <linearGradient
+                  id="goldMain"
+                  x1="12"
+                  y1="8"
+                  x2="52"
+                  y2="56"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop offset="0%" stop-color="#FEF08A" />
+                  <stop offset="35%" stop-color="#F59E0B" />
+                  <stop offset="75%" stop-color="#D97706" />
+                  <stop offset="100%" stop-color="#92400E" />
+                </linearGradient>
 
-    <!-- Rim & Clapper Gold Gradient -->
-    <linearGradient id="goldDark" x1="20" y1="44" x2="44" y2="58" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#D97706" />
-      <stop offset="100%" stop-color="#78350F" />
-    </linearGradient>
+                <!-- Rim & Clapper Gold Gradient -->
+                <linearGradient
+                  id="goldDark"
+                  x1="20"
+                  y1="44"
+                  x2="44"
+                  y2="58"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop offset="0%" stop-color="#D97706" />
+                  <stop offset="100%" stop-color="#78350F" />
+                </linearGradient>
 
-    <!-- Top Specular Highlight -->
-    <linearGradient id="goldShine" x1="20" y1="10" x2="36" y2="30" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.65" />
-      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
-    </linearGradient>
+                <!-- Top Specular Highlight -->
+                <linearGradient
+                  id="goldShine"
+                  x1="20"
+                  y1="10"
+                  x2="36"
+                  y2="30"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.65" />
+                  <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+                </linearGradient>
 
-    <!-- Soft Drop Shadow -->
-    <filter id="goldShadow" x="-15%" y="-10%" width="130%" height="135%">
-      <feDropShadow dx="0" dy="4" stdDeviation="3.5" flood-color="#B45309" flood-opacity="0.28" />
-    </filter>
-  </defs>
+                <!-- Soft Drop Shadow -->
+                <filter
+                  id="goldShadow"
+                  x="-15%"
+                  y="-10%"
+                  width="130%"
+                  height="135%"
+                >
+                  <feDropShadow
+                    dx="0"
+                    dy="4"
+                    stdDeviation="3.5"
+                    flood-color="#B45309"
+                    flood-opacity="0.28"
+                  />
+                </filter>
+              </defs>
 
-  <g filter="url(#goldShadow)">
-    <!-- Bell Clapper (Bottom) -->
-    <path d="M26 49C26 52.3137 28.6863 55 32 55C35.3137 55 38 52.3137 38 49H26Z" fill="url(#goldDark)" />
+              <g filter="url(#goldShadow)">
+                <!-- Bell Clapper -->
+                <path
+                  d="M26 49C26 52.3137 28.6863 55 32 55C35.3137 55 38 52.3137 38 49H26Z"
+                  fill="url(#goldDark)"
+                />
 
-    <!-- Top Loop -->
-    <circle cx="32" cy="9" r="3.5" stroke="url(#goldMain)" stroke-width="2.5" />
+                <!-- Top Loop -->
+                <circle
+                  cx="32"
+                  cy="9"
+                  r="3.5"
+                  stroke="url(#goldMain)"
+                  stroke-width="2.5"
+                />
 
-    <!-- Bell Body -->
-    <path d="M32 12C21.5066 12 15 19.5 15 29.5C15 37.5 11.5 41.5 9.5 43.5C8.6 44.4 9.2 46 10.5 46H53.5C54.8 46 55.4 44.4 54.5 43.5C52.5 41.5 49 37.5 49 29.5C49 19.5 42.4934 12 32 12Z" fill="url(#goldMain)" />
+                <!-- Bell Body -->
+                <path
+                  d="M32 12C21.5066 12 15 19.5 15 29.5C15 37.5 11.5 41.5 9.5 43.5C8.6 44.4 9.2 46 10.5 46H53.5C54.8 46 55.4 44.4 54.5 43.5C52.5 41.5 49 37.5 49 29.5C49 19.5 42.4934 12 32 12Z"
+                  fill="url(#goldMain)"
+                />
 
-    <!-- Subtle Glassy Shine on Left Curve -->
-    <path d="M21 20C19.2 22.8 18.5 26 18.5 29.5" stroke="url(#goldShine)" stroke-width="2.5" stroke-linecap="round" />
+                <!-- Bell Shine -->
+                <path
+                  d="M21 20C19.2 22.8 18.5 26 18.5 29.5"
+                  stroke="url(#goldShine)"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                />
 
-    <!-- Bottom Rim Accent -->
-    <rect x="9.5" y="43.5" width="45" height="2.5" rx="1.25" fill="url(#goldDark)" opacity="0.45" />
+                <!-- Bottom Rim -->
+                <rect
+                  x="9.5"
+                  y="43.5"
+                  width="45"
+                  height="2.5"
+                  rx="1.25"
+                  fill="url(#goldDark)"
+                  opacity="0.45"
+                />
 
-    <!-- Sad Face (Dark Bronze/Espresso for crisp readability) -->
-    <circle cx="26.5" cy="28.5" r="2.1" fill="#451A03" />
-    <circle cx="37.5" cy="28.5" r="2.1" fill="#451A03" />
-    <!-- Droopy Sad Eyebrows -->
-    <path d="M23.5 25.2L27.5 24.2" stroke="#451A03" stroke-width="1.6" stroke-linecap="round" />
-    <path d="M40.5 25.2L36.5 24.2" stroke="#451A03" stroke-width="1.6" stroke-linecap="round" />
-    <!-- Frown Mouth -->
-    <path d="M27 36.5C28.3 34.3 30 33.3 32 33.3C34 33.3 35.7 34.3 37 36.5" stroke="#451A03" stroke-width="2.2" stroke-linecap="round" />
-  </g>
-</svg>
-        <p>You don't have any notifications yet.</p></div>
-      </section>
+                <!-- Sad Face -->
+                <circle cx="26.5" cy="28.5" r="2.1" fill="#451A03" />
+                <circle cx="37.5" cy="28.5" r="2.1" fill="#451A03" />
+
+                <!-- Sad Eyebrows -->
+                <path
+                  d="M23.5 25.2L27.5 24.2"
+                  stroke="#451A03"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+
+                <path
+                  d="M40.5 25.2L36.5 24.2"
+                  stroke="#451A03"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+
+                <!-- Frown Mouth -->
+                <path
+                  d="M27 36.5C28.3 34.3 30 33.3 32 33.3C34 33.3 35.7 34.3 37 36.5"
+                  stroke="#451A03"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                />
+              </g>
+            </svg>
+
+            <p>You don't have any notifications yet.</p>
+          </div>
+        </section>
       </div>
+
       <!-- NOTIFICATION LIST -->
-      <section id="notificationList">
-        <!-- Notifications generated by JavaScript -->
+      <section class="notification-section">
+
+        <!-- NOTIFICATION HEADER -->
+        <div class="notification-header">
+          <div class="notification-heading">
+            <span class="notification-eyebrow"></span>
+            <h2>Notification Center</h2>
+            <p></p>
+          </div>
+        </div>
+
+        <!-- NOTIFICATION LIST -->
+        <div id="notificationList" class="notification-list">
+
+          <!-- LOADING DESIGN -->
+          <div class="notification-loading">
+            <span class="notification-spinner"></span>
+            <p>Loading your notifications...</p>
+          </div>
+
+        </div>
+
       </section>
     </main>
 
+    <!-- BOTTOM NAVIGATION -->
     <div class="btmBtn">
       <div class="setBtn">
+
         <button class="navBtn" onclick="home()">
           <svg
-            xmlns="http://w3.org"
+            xmlns="http://www.w3.org/2000/svg"
             width="24"
             height="24"
             viewBox="0 0 24 24"
@@ -130,9 +240,10 @@
           </svg>
           Home
         </button>
+
         <button class="navBtn" onclick="inbox()">
           <svg
-            xmlns="http://w3.org"
+            xmlns="http://www.w3.org/2000/svg"
             width="24"
             height="24"
             viewBox="0 0 24 24"
@@ -150,9 +261,10 @@
           </svg>
           Inbox
         </button>
+
         <button class="navBtn" onclick="qrscan()">
           <svg
-            xmlns="http://w3.org"
+            xmlns="http://www.w3.org/2000/svg"
             width="24"
             height="24"
             viewBox="0 0 24 24"
@@ -172,9 +284,10 @@
           </svg>
           QR scan
         </button>
+
         <button class="navBtn" onclick="historytrns()">
           <svg
-            xmlns="http://w3.org"
+            xmlns="http://www.w3.org/2000/svg"
             width="24"
             height="24"
             viewBox="0 0 24 24"
@@ -185,15 +298,11 @@
             stroke-linejoin="round"
             class="svg-icon"
           >
-            <!-- Page / Document Outline (may puwang sa ibabang kanan para sa overlap) -->
             <path d="M10 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v2" />
             <polyline points="13 3 13 8 18 8" />
-
-            <!-- Mga linya sa loob ng page -->
             <line x1="8" y1="12" x2="12" y2="12" />
             <line x1="8" y1="16" x2="10" y2="16" />
 
-            <!-- Pinaliit na History Circle Arrow na naka-overlap sa ibabang kanan -->
             <path
               d="M12.5 16.5a4.5 4.5 0 1 0 4.5-4.5 4.8 4.8 0 0 0-3.3 1.4L12.5 14.5"
             />
@@ -202,9 +311,10 @@
           </svg>
           History
         </button>
+
         <button class="navBtn" onclick="profile()">
           <svg
-            xmlns="http://w3.org"
+            xmlns="http://www.w3.org/2000/svg"
             width="24"
             height="24"
             viewBox="0 0 24 24"
@@ -215,15 +325,13 @@
             stroke-linejoin="round"
             class="svg-icon"
           >
-            <!-- Outer Circle -->
             <circle cx="12" cy="12" r="10" />
-            <!-- Head -->
             <circle cx="12" cy="9" r="3" />
-            <!-- Shoulders (nakakonekta nang malinis sa ilalim ng outer circle) -->
             <path d="M6.168 18.849A4 4 0 0 1 10 16h4a4 4 0 0 1 3.834 2.855" />
           </svg>
           Profile
         </button>
+
       </div>
     </div>
 

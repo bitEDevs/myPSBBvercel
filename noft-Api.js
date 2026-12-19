@@ -25,7 +25,7 @@ window.PSBB = (() => {
     // 403 = expired/invalid ang token (galing sa requireAuth)
     if (res.status === 403) {
       localStorage.removeItem("currentUser");
-      window.location.replace("/ladingIndex.html");
+      window.location.replace("/index.html");
       throw new Error("Session expired");
     }
     if (!res.ok) throw new Error(data.message || "May error");

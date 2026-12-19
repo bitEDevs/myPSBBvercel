@@ -705,3 +705,80 @@ function Send() {
   window.location.href = "/sendMoney.html"
   setLoader(true);
 }
+
+
+function renderNotification(n) {
+  const card = document.createElement("article");
+  card.className = `notification-card ${n.is_read ? "read" : "unread"}`;
+
+  const icon = document.createElement("div");
+  icon.className = "notification-icon";
+
+  const type = (n.type || "").toLowerCase();
+
+  if (type === "money_received") {
+    icon.classList.add("received");
+    icon.textContent = "↓";
+  } else if (type === "express_send") {
+    icon.classList.add("sent");
+    icon.textContent = "↑";
+  } else if (type === "general_announcement") {
+    icon.classList.add("announcement");
+    icon.textContent = "📢";
+  } else {
+    icon.classList.add("system");
+    icon.textContent = "🔔";
+  }
+
+  const content = document.createElement("div");
+  content.className = "notification-content";
+
+  const top = document.createElement("div");
+  top.className = "notification-top";
+
+  const title = document.createElement("div");
+  title.className = "notification-title";
+  title.textContent = n.title || "Notification";
+
+  const date = document.createElement("div");
+  date.className = "notification-date";
+  date.textContent = n.created_at
+    ? new Date(n.created_at).toLocaleString()
+    : "";
+
+  top.append(title, date);
+
+  const body = document.createElement("div");
+  body.className = "notification-body";
+  body.textContent = n.body || n.message || "";
+
+  const meta = document.createElement("div");
+  meta.className = "notification-meta";
+
+  if (n.ref_no) {
+    const ref = document.createElement("span");
+    ref.className = "notification-tag";
+    ref.textContent = "Ref: " + n.ref_no;
+    meta.appendChild(ref);
+  }
+
+  if (n.counterparty) {
+    const person = document.createElement("span");
+    person.className = "notification-tag";
+    person.textContent = n.counterparty;
+    meta.appendChild(person);
+  }
+
+  content.append(top, body, meta);
+
+  if (n.message) {
+    const message = document.createElement("div");
+    message.className = "notification-message";
+    message.textContent = n.message;
+    content.appendChild(message);
+  }
+
+  card.append(icon, content);
+
+  return card;
+}

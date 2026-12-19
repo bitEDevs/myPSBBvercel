@@ -165,6 +165,7 @@ function showToast(mess) {
 
 const recipientInput = document.getElementById("recipientInput");
 const recipientResult = document.getElementById("recipientResult");
+const message = document.getElementById("transferMessage").value.trim();
 
 const amountInput = document.getElementById("amountInput");
 
@@ -451,7 +452,8 @@ sendMoneyForm.addEventListener("submit", async (event) => {
     // Send account number, NOT username
     const result = await PSBB.expressSend(
       verifiedAccountNo,
-      amount
+      amount,
+      message
     );
 
     if (!result || result.success === false) {
