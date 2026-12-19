@@ -138,3 +138,32 @@ input::-webkit-inner-spin-button {
     transform: translateY(-20px);
   }
 }
+
+.progress-track {
+    width: 100%;          /* Pahaba base sa haba ng container */
+    max-width: 300px;     /* Pwede mong baguhin ang lapad */
+    height: 2px;          /* Kapal ng bar */
+    background-color: rgba(212, 175, 55, 0.2);
+    border-radius: 999px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .progress-bar-infinite {
+    width: 100%;
+    height: 100%;
+    background: #D4AF37;
+    border-radius: 999px;
+    position: absolute;
+    animation: slideBar 1.4s;
+  }
+
+.mainReceipt {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    margin: auto;
+    width: max-content;
+    align-items: center;
+    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+}

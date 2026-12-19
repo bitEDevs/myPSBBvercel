@@ -9,5 +9,6 @@
     { "source": "/s/message/(.*)", "destination": "/inbox.html" },
     { "source": "/s/send/(.*)", "destination": "/sendMoney.html" },
     { "source": "/s/receive/(.*)", "destination": "/receiveMoney.html" }
+    { "source": "/s/receipt/(.*)", "destination": "/receipt.html" }
   ]
 }

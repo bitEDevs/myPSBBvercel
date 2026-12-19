@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="/PSBB.png" />
+    <link rel="stylesheet" href="send&receive.css" />
+    <title>Transaction Receipt</title>
+  </head>
+  <body>
+    <div class="mainReceipt">
+      <svg style="position: relative; top: 20px;" width="56" height="56" viewBox="0 0 60 60" fill="none">
+        <!-- Outer Pulse Wave -->
+        <circle cx="30" cy="30" r="12" stroke="#D4AF37" stroke-width="1.5">
+          <animate
+            attributeName="r"
+            values="12; 26"
+            dur="1.8s"
+            repeatCount="indefinite"
+          />
+          <animate
+            attributeName="opacity"
+            values="0.8; 0"
+            dur="1.8s"
+            repeatCount="indefinite"
+          />
+        </circle>
+
+        <!-- Second Delayed Pulse Wave -->
+        <circle cx="30" cy="30" r="12" stroke="#FDE08D" stroke-width="1">
+          <animate
+            attributeName="r"
+            values="12; 26"
+            dur="1.8s"
+            begin="0.9s"
+            repeatCount="indefinite"
+          />
+          <animate
+            attributeName="opacity"
+            values="0.6; 0"
+            dur="1.8s"
+            begin="0.9s"
+            repeatCount="indefinite"
+          />
+        </circle>
+
+        <!-- Center Static Core -->
+        <circle cx="30" cy="30" r="6" fill="#D4AF37" />
+
+        <!-- Orbiting Satellite Dot -->
+        <g>
+          <circle cx="30" cy="14" r="2.5" fill="#FDE08D" />
+          <animateTransform
+            attributeName="transform"
+            type="rotate"
+            from="0 30 30"
+            to="360 30 30"
+            dur="1.2s"
+            repeatCount="indefinite"
+          />
+        </g>
+      </svg>
+
+      <h1>Transfer in progress</h1>
+      <span id="receiptName" style="font-size: 20px; font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;">Darryl L. Barotilla</span>
+      <span id="accNoReceipt" style="background: #facc15; padding: 5px; margin: 10px; font-weight: 700; font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif; border-radius: 10px;">1234567890</span>
+      <div class="progress-track">
+        <div class="progress-bar-infinite"></div>
+      </div>
+      <div style="position: relative; display: flex; gap: 100px; margin: 20px; font-size: 20px;">
+      <span style="color: #facc15;">Amount to sent</span><span id="AmntReceipt">500.00</span>
+      </div>
+      <div style="position: relative; display: flex; gap: 170px; font-size: 20px;">
+      <span style="color: #facc15;">Message</span><span id="MessReceipt">Hello</span>
+      </div>
+      <br><br><br><br>
+      <button style="padding: 10px; width: 100%; font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif; font-weight: 700; font-size: 17px; border-radius: 10px; background: #d4af37; cursor: pointer; border: none; outline: none; color: white" onclick="proceedBtn()">Send</button>
+    </div>
+    <script src="noft-Api.js"></script>
+    <script src="send&receive.js"></script>
+  </body>
+</html>

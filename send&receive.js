@@ -121,7 +121,9 @@ const JWT_ENDPOINT = `${API_URL}/api/check-session`;
   "sendMoney": "send",
   "sendMoney.html": "send",
   "receiveMoney": "receive",
-  "receiveMoney.html": "receive"
+  "receiveMoney.html": "receive",
+  "receipt": "receipt",
+  "receipt.html": "receipt"
 };
 
   let prefix = routeMap[page];
@@ -165,6 +167,10 @@ function showToast(mess) {
 const recipientInput = document.getElementById("recipientInput");
 const recipientResult = document.getElementById("recipientResult");
 const messageInput = document.getElementById("transferMessage");
+const receiptName = document.getElementById('receiptName');
+const accNoReceipt = document.getElementById('accNoReceipt');
+const AmntReceipt = document.getElementById('AmntReceipt');
+const MessReceipt = document.getElementById('MessReceipt');
 // FIX: tinanggal ang `const message = messageInput.value.trim();` dito.
 // Isang beses lang iyon nababasa pagka-load ng page (laging walang laman).
 // Binabasa na ang message sa loob ng submit handler.
@@ -181,7 +187,7 @@ const MAX_MESSAGE_LENGTH = 100; // tugma sa limit ng server
 
 // ===== STATE VARIABLES =====
 
-let verifiedRecipient = null;
+let verifiedRecipient = null; // NAKA-MASK na pangalan (galing sa server)
 let verifiedAccountNo = null;
 
 let lookupTimer = null;
@@ -221,6 +227,10 @@ function setSending(sending) {
   sendBtn.textContent = sending
     ? "Processing Transaction..."
     : "Send Money";
+}
+
+function sendMo() {
+    window.location.href = "/receipt.html"
 }
 
 
@@ -270,7 +280,8 @@ async function validateRecipientAccount(accountNo) {
   }
 
   // 5. Ensure a real account record was returned
-  if (!result.username || !result.accountNo) {
+  //    (naka-mask na ang pangalan: result.masked, wala nang result.username)
+  if (!result.masked || !result.accountNo) {
     throw new Error("No registered account found.");
   }
 
@@ -289,7 +300,7 @@ async function validateRecipientAccount(accountNo) {
   }
 
   return {
-    username: result.username,
+    masked: result.masked,
     accountNo: String(result.accountNo)
   };
 }
@@ -356,12 +367,12 @@ recipientInput.addEventListener("input", () => {
       // Ignore stale responses
       if (currentSeq !== lookupSeq) return;
 
-      verifiedRecipient = recipient.username;
+      verifiedRecipient = recipient.masked; // naka-mask na ang laman nito
       verifiedAccountNo = recipient.accountNo;
 
       setRecipientResult(
         "✓ Registered account verified\nRecipient: " +
-        recipient.username,
+        recipient.masked,
         "success"
       );
 
@@ -480,22 +491,12 @@ sendMoneyForm.addEventListener("submit", async (event) => {
     return;
   }
 
-  // Confirmation
-  const confirmed = window.confirm(
-
-    "Confirm Money Transfer\n\n" +
-
-    "Recipient: " + verifiedRecipient + "\n" +
-
-    "Account Number: " + verifiedAccountNo + "\n" +
-
-    "Amount: " + formatPeso(amount) + "\n" +
-
-    "Message: " + (message || "No Message") + "\n\n" +
-
-    "Continue with this transaction?"
-
-  );
+    // Confirmation
+    receiptName.textContent = recipient.masked;
+    accNoReceipt.textContent = verifiedAccountNo;
+    AmntReceipt.textContent = formatPeso(amount)
+    MessReceipt.textContent = message || "No message"
+    
 
   if (!confirmed) return;
 
