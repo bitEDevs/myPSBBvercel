@@ -490,12 +490,6 @@ sendMoneyForm.addEventListener("submit", async (event) => {
 
     return;
   }
-
-    // Confirmation
-    receiptName.textContent = recipient.masked;
-    accNoReceipt.textContent = verifiedAccountNo;
-    AmntReceipt.textContent = formatPeso(amount)
-    MessReceipt.textContent = message || "No message"
     
 
   if (!confirmed) return;
