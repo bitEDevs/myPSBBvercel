@@ -5,20 +5,48 @@ const API_URL = "https://mypsbbbackend.onrender.com";
 const JWT_ENDPOINT = `${API_URL}/api/check-session`;
 
 
+
 (async () => {
-  // 1. Detect current page correctly
   const currentPage = window.location.pathname.split("/").pop();
 
-  // Skip JWT check on login / landing pages
-  if (
-    currentPage === "" ||
-    currentPage === "index.html" ||
-    currentPage === "loginPage.html"
-  ) {
+  // Prevent redirect loop on landing page
+  if (currentPage === "index.html" || currentPage === "loginPage.html") {
+    let user;
+
+    try {
+      user = JSON.parse(localStorage.getItem("currentUser"));
+    } catch {
+      user = null;
+    }
+
+    // No token = stay on landing/login page
+    if (!user || !user.token) return;
+
+    // Token exists = verify first
+    try {
+      const res = await fetch(JWT_ENDPOINT, {
+        headers: {
+          Authorization: `Bearer ${user.token}`,
+        },
+      });
+
+      if (res.ok) {
+        window.location.replace("/index2.html");
+        return;
+      }
+
+      if (res.status === 401 || res.status === 403) {
+        localStorage.removeItem("currentUser");
+        return;
+      }
+    } catch (err) {
+      console.error("JWT check failed:", err);
+    }
+
     return;
   }
 
-  // 2. Check local login record
+  // Other protected pages
   let user;
 
   try {
@@ -27,37 +55,27 @@ const JWT_ENDPOINT = `${API_URL}/api/check-session`;
     user = null;
   }
 
-  // 3. No login token = redirect
   if (!user || !user.token) {
     window.location.replace("/index.html");
     return;
   }
 
-  // 4. Verify token with backend
   try {
     const res = await fetch(JWT_ENDPOINT, {
-      method: "GET",
       headers: {
         Authorization: `Bearer ${user.token}`,
       },
     });
 
-    // Redirect only if token is invalid or expired
     if (res.status === 401 || res.status === 403) {
       localStorage.removeItem("currentUser");
       window.location.replace("/index.html");
-      return;
-    }
-
-    // Other errors like 404 or 500 should not clear login
-    if (!res.ok) {
-      console.warn("JWT verification endpoint error:", res.status);
     }
   } catch (err) {
-    // Network error / Render sleeping = retain login
     console.error("JWT check failed:", err);
   }
 })();
+
 
 
 (function maskUrlPro() {
