@@ -389,7 +389,7 @@ document.addEventListener("DOMContentLoaded", () => {
         inboxStatus.textContent = "";
         emptyInbox.hidden = false;
         return;
-      }
+      } 
 
       emptyInbox.hidden = true;
 
@@ -536,7 +536,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
 
       inboxStatus.textContent =
-        `${notifications.length} notification(s) loaded.`;
+        '';
 
     } catch (error) {
       console.error("Inbox loading error:", error);
