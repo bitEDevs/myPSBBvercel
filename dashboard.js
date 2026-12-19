@@ -4,7 +4,7 @@ const JWT_ENDPOINT = `${API_URL}/api/check-session`;
 (async () => {
   // 1. Pigilan ang loop kung nasa landing/login page na ang user
   const currentPage = window.location.pathname.split("/").pop();
-  if (currentPage === "ladingIndex.html" || currentPage === "loginPage.html") {
+  if (currentPage === "/index.html" || currentPage === "/loginPage.html") {
     return;
   }
 
@@ -13,7 +13,7 @@ const JWT_ENDPOINT = `${API_URL}/api/check-session`;
 
     // 2. Kung walang token, redirect agad nang hindi na nagfe-fetch
     if (!user || !user.token) {
-      window.location.replace("ladingIndex.html");
+      window.location.replace("/index.html");
       return;
     }
 
@@ -24,7 +24,7 @@ const JWT_ENDPOINT = `${API_URL}/api/check-session`;
     // 3. I-redirect lang kung explicit na unauthorized (401/403), hindi pag nag-timeout ang Render
     if (res.status === 401 || res.status === 403) {
       localStorage.removeItem("currentUser");
-      window.location.replace("ladingIndex.html");
+      window.location.replace("/index.html");
     }
   } catch (err) {
     console.error("JWT check failed:", err);
@@ -72,7 +72,11 @@ const JWT_ENDPOINT = `${API_URL}/api/check-session`;
   "resetPass": "recover",
   "resetPass.html": "recover",
   "inbox": "message",
-  "inbox.html": "message"
+  "inbox.html": "message",
+  "sendMoney": "send",
+  "sendMoney.html": "send",
+  "receiveMoney": "receive",
+  "receiveMoney.html": "receive"
 };
 
   let prefix = routeMap[page];
@@ -113,6 +117,24 @@ function getSavedUser() {
     localStorage.removeItem("currentUser");
     return null;
   }
+}
+
+function showToast(mess) {
+  const container = document.getElementById("toastNotif");
+  if (!container) return;
+
+  const toastEff = document.createElement("div");
+  toastEff.className = "toastBox";
+  toastEff.innerHTML = mess;
+
+  container.appendChild(toastEff);
+
+  setTimeout(() => {
+    toastEff.classList.add("outs");
+    setTimeout(() => {
+      toastEff.remove();
+    }, 600);
+  }, 2000);
 }
 
 // 1. LOADER
@@ -186,12 +208,22 @@ function inbox() {
   window.location.href = "/inbox.html"
 }
 
+function sendMoney() {
+  window.location.href = "/sendMoney.html"
+}
+
+function receiveMoney() {
+  window.location.href = "/receiveMoney.html"
+}
+
 // ===== WALLET BALANCE + INBOX BADGE =====
 
 async function loadWallet() {
   try {
     const { balance } = await PSBB.getBalance();
-    // Ang observer mo na ang bahala sa hide/show (eye icon)
+
+    if (!balDisplay) return;
+
     balDisplay.dataset.balance = PSBB.peso(balance);
   } catch (err) {
     console.warn("Wallet load failed:", err.message);
@@ -228,11 +260,405 @@ async function loadBadge() {
 }
 
 function refreshDashboard() {
+  // Huwag mag-load kung walang token o hindi na-load ang notif-api.js
+  if (!getSavedUser()?.token || typeof PSBB === "undefined") return;
   loadWallet();
   loadBadge();
 }
 
-// Hindi na-run ang code kapag nasa landing/login page (bumabalik agad ang unang bahagi ng file)
 refreshDashboard();
 setInterval(() => !document.hidden && refreshDashboard(), 15000);
 document.addEventListener("visibilitychange", () => !document.hidden && refreshDashboard());
+
+
+// ===== INBOX PAGE =====
+document.addEventListener("DOMContentLoaded", () => {
+  const notificationList = document.getElementById("notificationList");
+  const unreadCount = document.getElementById("unreadCount");
+  const inboxStatus = document.getElementById("inboxStatus");
+  const emptyInbox = document.getElementById("emptyInbox");
+
+  const markAllReadBtn = document.getElementById("markAllReadBtn");
+  const refreshInboxBtn = document.getElementById("refreshInboxBtn");
+  const filterButtons = document.querySelectorAll(".filterBtn");
+
+  // Wala ang inbox sa page na ito (hal. dashboard.html)
+  if (!notificationList) return;
+
+  let currentFilter = "";
+  let loading = false;
+
+  // FORMAT DATE
+  function formatDate(date) {
+    if (!date) return "";
+
+    const parsed = new Date(date);
+
+    if (Number.isNaN(parsed.getTime())) return "";
+
+    return parsed.toLocaleString("en-PH", {
+      dateStyle: "medium",
+      timeStyle: "short"
+    });
+  }
+
+  // CREATE ELEMENT
+  function createElement(tag, className, text) {
+    const element = document.createElement(tag);
+
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text;
+
+    return element;
+  }
+
+  // UPDATE UNREAD COUNT
+  async function loadUnreadCount() {
+    const result = await PSBB.getUnreadCount();
+
+    if (unreadCount) unreadCount.textContent = Number(result.count || 0);
+  }
+
+  // LOAD NOTIFICATIONS
+  async function loadNotifications() {
+    if (loading) return;
+
+    loading = true;
+    inboxStatus.textContent = "Loading notifications...";
+    emptyInbox.hidden = true;
+    notificationList.replaceChildren();
+
+    try {
+      const result = await PSBB.getNotifications(
+        currentFilter,
+        false,
+        100,
+        0
+      );
+
+      const notifications = Array.isArray(result)
+        ? result
+        : result.notifications || result.data || [];
+
+      notificationList.replaceChildren();
+
+      if (notifications.length === 0) {
+        inboxStatus.textContent = "";
+        emptyInbox.hidden = false;
+        return;
+      }
+
+      emptyInbox.hidden = true;
+
+      notifications.forEach(notification => {
+        const card = createElement("article", "notification-card");
+
+        if (!notification.is_read) {
+          card.classList.add("unread");
+        }
+
+        // TITLE
+        const title = createElement(
+          "h3",
+          "notification-title",
+          notification.title || "Notification"
+        );
+
+        // BODY
+        const body = createElement(
+          "p",
+          "notification-body",
+          notification.body || ""
+        );
+
+        // TYPE
+        const type = createElement(
+          "small",
+          "notification-type",
+          (notification.type || "general").replaceAll("_", " ")
+        );
+
+        // AMOUNT
+        const amount = createElement(
+          "p",
+          "notification-amount",
+          notification.amount !== null &&
+          notification.amount !== undefined
+            ? PSBB.peso(notification.amount)
+            : ""
+        );
+
+        // REFERENCE
+        const reference = createElement(
+          "small",
+          "notification-reference",
+          notification.ref_no
+            ? "Reference: " + notification.ref_no
+            : ""
+        );
+
+        // COUNTERPARTY
+        const counterparty = createElement(
+          "small",
+          "notification-counterparty",
+          notification.counterparty
+            ? "From/To: " + notification.counterparty
+            : ""
+        );
+
+        // MESSAGE (galing sa nagpadala)
+        const note = createElement(
+          "small",
+          "notification-message",
+          notification.message ? "Message: " + notification.message : ""
+        );
+
+        // BALANCE PAGKATAPOS NG TRANSACTION
+        const balanceAfter = createElement(
+          "small",
+          "notification-balance",
+          notification.balance_after !== null &&
+          notification.balance_after !== undefined
+            ? "Balance: " + PSBB.peso(notification.balance_after)
+            : ""
+        );
+
+        // DATE
+        const date = createElement(
+          "small",
+          "notification-date",
+          formatDate(notification.created_at)
+        );
+
+        // ACTIONS
+        const actions = createElement("div", "notification-actions");
+
+        if (!notification.is_read) {
+          const readBtn = createElement(
+            "button",
+            "mark-read-btn",
+            "Mark as Read"
+          );
+
+          readBtn.type = "button";
+
+          readBtn.addEventListener("click", async () => {
+            try {
+              await PSBB.markRead(notification.id);
+              showToast("Notification marked as read.");
+              await refreshInbox();
+            } catch (error) {
+              showToast(error.message || "Unable to mark as read.");
+            }
+          });
+
+          actions.appendChild(readBtn);
+        }
+
+        const deleteBtn = createElement(
+          "button",
+          "delete-notification-btn",
+          "Delete"
+        );
+
+        deleteBtn.type = "button";
+
+        deleteBtn.addEventListener("click", async () => {
+          try {
+            await PSBB.deleteNotif(notification.id);
+            showToast("Notification deleted.");
+            await refreshInbox();
+          } catch (error) {
+            showToast(error.message || "Unable to delete notification.");
+          }
+        });
+
+        actions.appendChild(deleteBtn);
+
+        // APPEND CONTENT
+        card.append(
+          title,
+          type,
+          body,
+          amount,
+          counterparty,
+          reference,
+          note,
+          balanceAfter,
+          date,
+          actions
+        );
+
+        notificationList.appendChild(card);
+      });
+
+      inboxStatus.textContent =
+        `${notifications.length} notification(s) loaded.`;
+
+    } catch (error) {
+      console.error("Inbox loading error:", error);
+
+      inboxStatus.textContent =
+        "Unable to load notifications: " +
+        (error.message || "Please try again.");
+
+      emptyInbox.hidden = true;
+
+    } finally {
+      loading = false;
+    }
+  }
+
+  // REFRESH BOTH
+  async function refreshInbox() {
+    try {
+      await loadNotifications();
+      await loadUnreadCount();
+    } catch (error) {
+      console.error("Inbox refresh error:", error);
+    }
+  }
+
+  // FILTER BUTTONS
+  filterButtons.forEach(button => {
+    button.addEventListener("click", () => {
+      currentFilter = button.dataset.filter || "";
+
+      filterButtons.forEach(btn => {
+        btn.classList.remove("active");
+      });
+
+      button.classList.add("active");
+
+      loadNotifications();
+    });
+  });
+
+  // MARK ALL AS READ
+  if (markAllReadBtn) {
+    markAllReadBtn.addEventListener("click", async () => {
+      try {
+        await PSBB.markAllRead();
+
+        showToast("All notifications marked as read.");
+
+        await refreshInbox();
+
+      } catch (error) {
+        console.error(error);
+        showToast(error.message || "Unable to mark all as read.");
+      }
+    });
+  }
+
+  // REFRESH BUTTON
+  if (refreshInboxBtn) {
+    refreshInboxBtn.addEventListener("click", refreshInbox);
+  }
+
+  // INITIAL LOAD
+  refreshInbox();
+
+  // AUTO REFRESH EVERY 60 SECONDS
+  setInterval(() => {
+    if (!document.hidden) {
+      refreshInbox();
+    }
+  }, 60000);
+
+});
+
+// ===== RECIPIENT LOOKUP (SAFE FOR MULTIPLE PAGES) =====
+
+const recipientResult = document.getElementById("recipientResult");
+const recipientInput = document.getElementById("recipientInput");
+const sendBtn = document.getElementById("sendBtn");
+
+let verifiedRecipient = null;
+let lookupTimer = null;
+let lookupSeq = 0;
+
+function setResult(text, cls) {
+  if (!recipientResult) return;
+
+  recipientResult.textContent = text;
+  recipientResult.className = "recipient-result " + cls;
+}
+
+if (recipientInput && sendBtn && recipientResult) {
+  recipientInput.addEventListener("input", () => {
+    clearTimeout(lookupTimer);
+    verifiedRecipient = null;
+    sendBtn.disabled = true;
+
+    const name = recipientInput.value.trim();
+
+    if (name.length < 3) {
+      setResult("", "");
+      return;
+    }
+
+    setResult("Checking...", "checking");
+
+    lookupTimer = setTimeout(async () => {
+      const mySeq = ++lookupSeq;
+
+      try {
+        const r = await PSBB.lookupUser(name);
+
+        if (mySeq !== lookupSeq) return;
+
+        verifiedRecipient = r.username;
+        setResult("✓ Sending to: " + r.username, "ok");
+        sendBtn.disabled = false;
+
+      } catch (err) {
+        if (mySeq !== lookupSeq) return;
+
+        setResult(err.message, "bad");
+      }
+    }, 500);
+  });
+
+  sendBtn.disabled = true;
+}
+
+
+async function loadAccountNumber() {
+  const el = document.getElementById("accNoDis");
+
+  if (!el) {
+    console.error("Account number element not found!");
+    return;
+  }
+
+  try {
+    const me = await PSBB.getMe();
+
+    console.log("User data:", me);
+
+    const accountNo = String(me.accountNo || "");
+
+    if (!/^\d{10}$/.test(accountNo)) {
+      el.textContent = "Account number unavailable";
+      console.error("Invalid account number:", accountNo);
+      return;
+    }
+
+    el.textContent = accountNo.replace(
+      /(\d{4})(\d{4})(\d{2})/,
+      "$1 $2 $3"
+    );
+
+  } catch (err) {
+    console.error("Account number error:", err);
+    el.textContent = "Unable to load";
+  }
+}
+
+loadAccountNumber();
+
+function Send() {
+  window.location.href = "/sendMoney.html"
+  setLoader(true);
+}

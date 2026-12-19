@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/png" href="PSBB.png" />
-    <link rel="stylesheet" href="dashboard.css" />
+    <link rel="icon" type="image/png" href="/PSBB.png" />
+    <link rel="stylesheet" href="/dashboard.css" />
     <title class="callName"></title>
   </head>
   <body>
@@ -196,6 +196,11 @@
       <span style="font-family: cursive; font-size: 20px; font-weight: 900"
         >Hello</span
       >
+      <div class="settingDash">
+        <div class="thisSet"><button class="thisHBtn">Personal</button></div>
+        <div class="thisSet"><button class="thisHBtn">Savings</button></div>
+        <div class="thisSet"><button class="thisHBtn">Loan</button></div>
+      </div>
       <div class="balBody">
         <div class="balCard">
           <div class="balbodyToggle">
@@ -247,17 +252,26 @@
               </span>
             </button>
           </div>
-          <span style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;" class="amountBal" id="amountBal" data-balance="₱ 0.00"
-            >₱ 0.00</span
+          <span
+            style="
+              font-family:
+                &quot;Lucida Sans&quot;, &quot;Lucida Sans Regular&quot;,
+                &quot;Lucida Grande&quot;, &quot;Lucida Sans Unicode&quot;,
+                Geneva, Verdana, sans-serif;
+            "
+            class="amountBal"
+            id="amountBal"
+            data-balance="₱ 0.00"
+            >Please wait...</span
           >
           <br />
           <div class="acInfo">
             <span class="accName" id="userNameDis">User</span>
-            <span class="accNo" id="accNoDis">Unverified Account</span>
+            <span class="accNo" id="accNoDis"></span>
           </div>
         </div>
       </div>
-      <div class="btnsFeature">
+      <div class="btnsFeature" onclick="Send()">
         <button class="btnDep">
           <svg
             xmlns="http://w3.org"
@@ -265,26 +279,35 @@
             height="24"
             viewBox="0 0 24 24"
             fill="none"
-            stroke="#d4af37"
-            stroke-width="2.25"
+            stroke="currentColor"
+            stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
-            class="svg-icon"
           >
-            <!-- Bank Roof -->
-            <polygon points="3 9 11 3 19 9 3 9" />
-            <!-- Bank Pillars -->
-            <line x1="6" y1="9" x2="6" y2="17" />
-            <line x1="11" y1="9" x2="11" y2="12" />
-            <line x1="16" y1="9" x2="16" y2="11" />
-            <!-- Bank Base -->
-            <line x1="2" y1="17" x2="9" y2="17" />
-            <!-- Arrow Pointing Right (11 to 21) -->
-            <line x1="11" y1="17" x2="21" y2="17" />
-            <polyline points="17 13 21 17 17 21" />
+            <defs>
+              <mask id="send-peso-mask">
+                <rect width="24" height="24" fill="white" />
+                <circle cx="7.5" cy="16.5" r="6.5" fill="black" />
+              </mask>
+            </defs>
+
+            <!-- Paper Plane (masked around the coin) -->
+            <g mask="url(#send-peso-mask)">
+              <path d="M22 2 11 13" />
+              <path d="M22 2 15 22 11 13 2 9 22 2z" />
+            </g>
+
+            <!-- Overlapping Peso Coin Badge -->
+            <circle cx="7.5" cy="16.5" r="5" />
+            <path
+              d="M6.2 19V14.2h1.8a1.4 1.4 0 0 1 0 2.8H6.2"
+              stroke-width="1.4"
+            />
+            <path d="M5.4 15.3h4.2" stroke-width="1.1" />
+            <path d="M5.4 16.5h4.2" stroke-width="1.1" />
           </svg>
 
-          Deposit
+          Send Money
         </button>
         <button class="btnWith">
           <svg
@@ -293,23 +316,39 @@
             height="24"
             viewBox="0 0 24 24"
             fill="none"
-            stroke="#d4af37"
-            stroke-width="2.25"
+            stroke="currentColor"
+            stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
-            class="svg-icon"
           >
-            <!-- Bank Roof -->
-            <polygon points="3 9 11 3 19 9 3 9" />
-            <!-- Bank Pillars -->
-            <line x1="6" y1="9" x2="6" y2="17" />
-            <line x1="11" y1="9" x2="11" y2="12" />
-            <line x1="16" y1="9" x2="16" y2="11" />
-            <!-- Bank Base -->
-            <line x1="2" y1="17" x2="9" y2="17" />
-            <!-- Arrow Pointing Left (21 to 11) -->
-            <line x1="21" y1="17" x2="11" y2="17" />
-            <polyline points="15 13 11 17 15 21" />
+            <defs>
+              <mask id="withdraw-peso-mask">
+                <rect width="24" height="24" fill="white" />
+                <circle cx="17.5" cy="17.5" r="6.5" fill="black" />
+              </mask>
+            </defs>
+
+            <!-- ATM Slot & Dispensing Bill (masked around the coin) -->
+            <g mask="url(#withdraw-peso-mask)">
+              <!-- ATM Slot Top Bar -->
+              <path d="M2 5h20" />
+              <path d="M4 5v2a1 1 0 0 0 1 1h1" />
+              <path d="M20 5v2a1 1 0 0 1-1 1h-1" />
+              <!-- Dispensing Bill -->
+              <rect x="6" y="5" width="12" height="15" rx="1.5" />
+              <!-- Downward Arrow on Bill -->
+              <path d="M12 9v6" />
+              <path d="m9.5 12.5 2.5 2.5 2.5-2.5" />
+            </g>
+
+            <!-- Overlapping Peso Coin Badge -->
+            <circle cx="17.5" cy="17.5" r="5" />
+            <path
+              d="M16.2 20v-4.8h1.8a1.4 1.4 0 0 1 0 2.8h-1.8"
+              stroke-width="1.4"
+            />
+            <path d="M15.4 16.3h4.2" stroke-width="1.1" />
+            <path d="M15.4 17.5h4.2" stroke-width="1.1" />
           </svg>
 
           Withdraw

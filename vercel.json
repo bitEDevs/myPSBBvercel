@@ -7,5 +7,7 @@
     { "source": "/s/verify/(.*)", "destination": "/email.html" },
     { "source": "/s/recover/(.*)", "destination": "/resetPass.html" }
     { "source": "/s/message/(.*)", "destination": "/inbox.html" }
+    { "source": "/s/send/(.*)", "destination": "/sendMoney.html" }
+    { "source": "/s/receive/(.*)", "destination": "/receiveMoney.html" }
   ]
 }
