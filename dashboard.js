@@ -1,3 +1,37 @@
+const API_URL = "https://mypsbbbackend.onrender.com";
+const JWT_ENDPOINT = `${API_URL}/api/check-session`;
+
+(async () => {
+  // 1. Pigilan ang loop kung nasa landing/login page na ang user
+  const currentPage = window.location.pathname.split("/").pop();
+  if (currentPage === "ladingIndex.html" || currentPage === "loginPage.html") {
+    return;
+  }
+
+  try {
+    const user = JSON.parse(localStorage.getItem("currentUser"));
+
+    // 2. Kung walang token, redirect agad nang hindi na nagfe-fetch
+    if (!user || !user.token) {
+      window.location.replace("ladingIndex.html");
+      return;
+    }
+
+    const res = await fetch(JWT_ENDPOINT, {
+      headers: { Authorization: `Bearer ${user.token}` },
+    });
+
+    // 3. I-redirect lang kung explicit na unauthorized (401/403), hindi pag nag-timeout ang Render
+    if (res.status === 401 || res.status === 403) {
+      localStorage.removeItem("currentUser");
+      window.location.replace("ladingIndex.html");
+    }
+  } catch (err) {
+    console.error("JWT check failed:", err);
+  }
+})();
+
+
 (function maskUrlPro() {
   const isLocal =
     window.location.hostname === "localhost" ||
@@ -36,7 +70,9 @@
   "email": "verify",
   "email.html": "verify",
   "resetPass": "recover",
-  "resetPass.html": "recover"
+  "resetPass.html": "recover",
+  "inbox": "message",
+  "inbox.html": "message"
 };
 
   let prefix = routeMap[page];
@@ -50,10 +86,6 @@
     window.history.replaceState(null, "", newUrl);
   }
 })();
-
-const API_URL = "https://mypsbbbackend.onrender.com";
-
-const JWT_ENDPOINT = `${API_URL}/api/check-session`;
 
 function $(id) {
   return document.getElementById(id);
@@ -108,14 +140,16 @@ const eyeClosed = document.getElementById("eyeClosed");
 let isHidded = false;
 
 const observer = new MutationObserver(() => {
+  if (!balDisplay) return;
   balDisplay.textContent = isHidded ? "₱ ••••••" : balDisplay.dataset.balance;
 });
 
-// Nilagyan ng quotes ang 'data-balance' para hindi mag-error
-observer.observe(balDisplay, {
-  attributes: true,
-  attributeFilter: ["data-balance"],
-});
+if (balDisplay) {
+  observer.observe(balDisplay, {
+    attributes: true,
+    attributeFilter: ["data-balance"],
+  });
+}
 
 function toggleBtn() {
   isHidded = !isHidded;
@@ -143,3 +177,62 @@ document.addEventListener("DOMContentLoaded", function () {
     name.textContent = saveUser.username.toUpperCase();
   }
 })
+
+function home() {
+  window.location.replace("/dashboard.html")
+}
+
+function inbox() {
+  window.location.href = "/inbox.html"
+}
+
+// ===== WALLET BALANCE + INBOX BADGE =====
+
+async function loadWallet() {
+  try {
+    const { balance } = await PSBB.getBalance();
+    // Ang observer mo na ang bahala sa hide/show (eye icon)
+    balDisplay.dataset.balance = PSBB.peso(balance);
+  } catch (err) {
+    console.warn("Wallet load failed:", err.message);
+  }
+}
+
+function setBellBadge(count) {
+  // Hinahanap ang button na may onclick="inbox()"
+  const btn = document.querySelector('[onclick="inbox()"]');
+  if (!btn) return;
+
+  let badge = btn.querySelector(".notif-badge");
+  if (!badge) {
+    badge = document.createElement("span");
+    badge.className = "notif-badge";
+    badge.style.cssText =
+      "position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;" +
+      "border-radius:9px;background:#d6303f;color:#fff;font-size:11px;font-weight:700;" +
+      "align-items:center;justify-content:center;";
+    if (getComputedStyle(btn).position === "static") btn.style.position = "relative";
+    btn.appendChild(badge);
+  }
+  badge.textContent = count > 99 ? "99+" : count;
+  badge.style.display = count > 0 ? "flex" : "none";
+}
+
+async function loadBadge() {
+  try {
+    const { count } = await PSBB.getUnreadCount();
+    setBellBadge(count);
+  } catch (err) {
+    console.warn("Badge load failed:", err.message);
+  }
+}
+
+function refreshDashboard() {
+  loadWallet();
+  loadBadge();
+}
+
+// Hindi na-run ang code kapag nasa landing/login page (bumabalik agad ang unang bahagi ng file)
+refreshDashboard();
+setInterval(() => !document.hidden && refreshDashboard(), 15000);
+document.addEventListener("visibilitychange", () => !document.hidden && refreshDashboard());

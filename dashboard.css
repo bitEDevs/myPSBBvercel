@@ -94,7 +94,7 @@ body {
   flex-direction: column;
   right: 0;
   bottom: 0;
-  font-size: 16px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--sunlit-coin);
   text-align: right;
@@ -183,4 +183,18 @@ body {
   cursor: pointer;
   font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
   font-weight: 500;
+  z-index: 999;
+}
+
+.headerT {
+  position: fixed;
+  display: flex;
+  margin: auto;
+  width: 100%;
+  justify-content: center;
+  background: var(--ocean-trust);
+  padding: 10px;
+  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  color: var(--sunlit-coin);
+  font-weight: 900;
 }

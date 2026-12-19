@@ -514,37 +514,6 @@ app.get("/api/check-session", requireAuth, (req, res) => {
   res.json({ success: true });
 });
 
-(async () => {
-  // 1. Pigilan ang loop kung nasa landing/login page na ang user
-  const currentPage = window.location.pathname.split("/").pop();
-  if (currentPage === "ladingIndex.html" || currentPage === "loginPage.html") {
-    return;
-  }
-
-  try {
-    const user = JSON.parse(localStorage.getItem("currentUser"));
-
-    // 2. Kung walang token, redirect agad nang hindi na nagfe-fetch
-    if (!user || !user.token) {
-      window.location.replace("ladingIndex.html");
-      return;
-    }
-
-    const res = await fetch(JWT_ENDPOINT, {
-      headers: { Authorization: `Bearer ${user.token}` },
-    });
-
-    // 3. I-redirect lang kung explicit na unauthorized (401/403), hindi pag nag-timeout ang Render
-    if (res.status === 401 || res.status === 403) {
-      localStorage.removeItem("currentUser");
-      window.location.replace("ladingIndex.html");
-    }
-  } catch (err) {
-    console.error("JWT check failed:", err);
-  }
-})();
-
-
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
