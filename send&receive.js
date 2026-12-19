@@ -4,35 +4,61 @@
 const API_URL = "https://mypsbbbackend.onrender.com";
 const JWT_ENDPOINT = `${API_URL}/api/check-session`;
 
+
 (async () => {
-  // 1. Pigilan ang loop kung nasa landing/login page na ang user
+  // 1. Detect current page correctly
   const currentPage = window.location.pathname.split("/").pop();
-  if (currentPage === "/index.html" || currentPage === "/loginPage.html") {
+
+  // Skip JWT check on login / landing pages
+  if (
+    currentPage === "" ||
+    currentPage === "index.html" ||
+    currentPage === "loginPage.html"
+  ) {
     return;
   }
 
-  try {
-    const user = JSON.parse(localStorage.getItem("currentUser"));
+  // 2. Check local login record
+  let user;
 
-    // 2. Kung walang token, redirect agad nang hindi na nagfe-fetch
-    if (!user || !user.token) {
+  try {
+    user = JSON.parse(localStorage.getItem("currentUser"));
+  } catch {
+    user = null;
+  }
+
+  // 3. No login token = redirect
+  if (!user || !user.token) {
+    window.location.replace("/index.html");
+    return;
+  }
+
+  // 4. Verify token with backend
+  try {
+    const res = await fetch(JWT_ENDPOINT, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${user.token}`,
+      },
+    });
+
+    // Redirect only if token is invalid or expired
+    if (res.status === 401 || res.status === 403) {
+      localStorage.removeItem("currentUser");
       window.location.replace("/index.html");
       return;
     }
 
-    const res = await fetch(JWT_ENDPOINT, {
-      headers: { Authorization: `Bearer ${user.token}` },
-    });
-
-    // 3. I-redirect lang kung explicit na unauthorized (401/403), hindi pag nag-timeout ang Render
-    if (res.status === 401 || res.status === 403) {
-      localStorage.removeItem("currentUser");
-      window.location.replace("/index.html");
+    // Other errors like 404 or 500 should not clear login
+    if (!res.ok) {
+      console.warn("JWT verification endpoint error:", res.status);
     }
   } catch (err) {
+    // Network error / Render sleeping = retain login
     console.error("JWT check failed:", err);
   }
 })();
+
 
 (function maskUrlPro() {
   const isLocal =
