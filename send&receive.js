@@ -438,6 +438,8 @@ sendMoneyForm.addEventListener("submit", async (event) => {
     "Account Number: " + verifiedAccountNo + "\n" +
 
     "Amount: " + formatPeso(amount) + "\n\n" +
+      
+    "Message: " + message  + "\n\n" +
 
     "Continue with this transaction?"
 
