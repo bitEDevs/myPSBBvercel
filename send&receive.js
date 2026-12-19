@@ -1,4 +1,3 @@
-
 "use strict";
 
 const API_URL = "https://mypsbbbackend.onrender.com";
@@ -166,7 +165,9 @@ function showToast(mess) {
 const recipientInput = document.getElementById("recipientInput");
 const recipientResult = document.getElementById("recipientResult");
 const messageInput = document.getElementById("transferMessage");
-const message = messageInput.value.trim();
+// FIX: tinanggal ang `const message = messageInput.value.trim();` dito.
+// Isang beses lang iyon nababasa pagka-load ng page (laging walang laman).
+// Binabasa na ang message sa loob ng submit handler.
 
 const amountInput = document.getElementById("amountInput");
 
@@ -174,6 +175,8 @@ const sendBtn = document.getElementById("sendBtn");
 const sendMoneyForm = document.getElementById("sendMoneyForm");
 
 const transactionResult = document.getElementById("transactionResult");
+
+const MAX_MESSAGE_LENGTH = 100; // tugma sa limit ng server
 
 
 // ===== STATE VARIABLES =====
@@ -227,12 +230,12 @@ async function validateRecipientAccount(accountNo) {
 
   // 1. Format validation
   if (!/^\d{10}$/.test(accountNo)) {
-    throw new showToast("Enter a valid 10-digit account number.");
+    throw new Error("Enter a valid 10-digit account number.");
   }
 
   // 2. Ensure API method exists
-  if (typeof PSBB.lookupUser !== "function") {
-    throw new showToast("Recipient verification API is unavailable.");
+  if (typeof PSBB.verifyRecipientAccount !== "function") {
+    throw new Error("Recipient verification API is unavailable.");
   }
 
   // 3. Query the backend database
@@ -240,20 +243,17 @@ async function validateRecipientAccount(accountNo) {
 
   // 4. Check actual backend response
   if (!result || result.success === false) {
-    throw new showToast(
-        result?.message
-        // Dito ang acc no. not found
-    );
+    throw new Error(result?.message || "Account number not found.");
   }
 
   // 5. Ensure a real account record was returned
   if (!result.username || !result.accountNo) {
-    throw new showToast("No registered account found.");
+    throw new Error("No registered account found.");
   }
 
   // 6. Confirm the returned account matches the requested account
   if (String(result.accountNo) !== accountNo) {
-    throw new showToast("Account verification mismatch.");
+    throw new Error("Account verification mismatch.");
   }
 
   // 7. Reject inactive or restricted recipients if backend provides status
@@ -262,7 +262,7 @@ async function validateRecipientAccount(accountNo) {
     result.is_active === false ||
     result.canReceive === false
   ) {
-    throw new showToast("This account cannot receive transfers.");
+    throw new Error("This account cannot receive transfers.");
   }
 
   return {
@@ -353,10 +353,9 @@ recipientInput.addEventListener("input", () => {
 
       sendBtn.disabled = true;
 
-      setRecipientResult(
-          error.message
-          // Dito ilagay ang Same receipient err
-      );
+      // Dito lalabas ang "Account number not found." at iba pang error
+      setRecipientResult(error.message, "error");
+      showToast(error.message);
     }
 
   }, 400);
@@ -405,8 +404,22 @@ sendMoneyForm.addEventListener("submit", async (event) => {
     return;
   }
 
+  // FIX: basahin ang message DITO (sa oras ng pag-submit), hindi sa taas ng file
+  const message = messageInput.value.trim();
+
+  if (message.length > MAX_MESSAGE_LENGTH) {
+
+    showTransactionResult(
+      `Message must be ${MAX_MESSAGE_LENGTH} characters or less.`,
+      "error"
+    );
+
+    return;
+  }
+
   // Validate amount
-  const amount = Number(amountInput.value);
+  const amountText = amountInput.value.trim();
+  const amount = Number(amountText);
 
   if (!Number.isFinite(amount) || amount <= 0) {
 
@@ -418,8 +431,10 @@ sendMoneyForm.addEventListener("submit", async (event) => {
     return;
   }
 
-  // Maximum two decimal places
-  if (Math.round(amount * 100) !== amount * 100) {
+  // FIX: maximum two decimal places. Regex sa mismong tinype, dahil ang
+  // Math.round(amount * 100) !== amount * 100 ay nagre-reject ng tamang halaga
+  // tulad ng 0.07 o 1.15 (floating-point).
+  if (!/^\d+(\.\d{1,2})?$/.test(amountText)) {
 
     showTransactionResult(
       "Amount must not exceed 2 decimal places.",
@@ -438,9 +453,9 @@ sendMoneyForm.addEventListener("submit", async (event) => {
 
     "Account Number: " + verifiedAccountNo + "\n" +
 
-    "Amount: " + formatPeso(amount) + "\n\n" +
-      
-    "Message: " + (message || "No Message")  + "\n\n" +
+    "Amount: " + formatPeso(amount) + "\n" +
+
+    "Message: " + (message || "No Message") + "\n\n" +
 
     "Continue with this transaction?"
 
@@ -455,7 +470,7 @@ sendMoneyForm.addEventListener("submit", async (event) => {
     // Send account number, NOT username
     const result = await PSBB.expressSend(
       verifiedAccountNo,
-      amount,
+      amountText,
       message
     );
 
@@ -468,6 +483,7 @@ sendMoneyForm.addEventListener("submit", async (event) => {
     }
 
     // Transaction successful
+    // FIX: ang "success" ay dapat pangalawang argument (class), hindi bahagi ng text
     showTransactionResult(
 
       "Transfer Successful!\n\n" +
@@ -478,9 +494,9 @@ sendMoneyForm.addEventListener("submit", async (event) => {
 
       "Amount: " + formatPeso(result.amount ?? amount) + "\n" +
 
-      "Reference Number: " + (result.refNo || "N/A") +
-      
-      "Message:" + (message || "No Message") + "\n" +
+      "Reference Number: " + (result.refNo || "N/A") + "\n" +
+
+      "Message: " + (message || "No Message"),
 
       "success"
 
@@ -488,6 +504,7 @@ sendMoneyForm.addEventListener("submit", async (event) => {
 
     // Clear transaction inputs
     amountInput.value = "";
+    messageInput.value = "";
 
     // Prevent accidental duplicate transfer
     verifiedRecipient = null;
@@ -518,31 +535,9 @@ sendMoneyForm.addEventListener("submit", async (event) => {
 
 });
 
-const accountInput = document.getElementById("recipientAccount");
-const recipientName = document.getElementById("recipientResultName");
-
-accountInput.addEventListener("blur", async () => {
-  const accountNo = accountInput.value.trim();
-
-  recipientName.textContent = "";
-
-  if (!/^\d{10}$/.test(accountNo)) {
-    recipientName.textContent = "Enter a valid 10-digit account number.";
-    return;
-  }
-
-  try {
-    const result = await PSBB.verifyRecipientAccount(accountNo);
-
-    if (result.success && result.exists) {
-      recipientName.textContent = `Recipient: ${result.username}`;
-    } else {
-      recipientName.textContent = "Account not found.";
-    }
-  } catch (error) {
-    recipientName.textContent = error.message || "Unable to verify account.";
-  }
-});
+// FIX: tinanggal ang lumang `blur` block na gumagamit ng #recipientAccount
+// at #recipientResultName. Walang ganoong element sa HTML mo, kaya null ang
+// accountInput at nagka-TypeError. Ang input listener sa itaas na ang gumagawa nito.
 
 function goBack() {
     window.location.href = "/dashboard.html"
