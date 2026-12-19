@@ -260,48 +260,42 @@ loadBalance();
 // ========================================
 
 async function validateRecipientAccount(accountNo) {
-
-  // 1. Format validation
   if (!/^\d{10}$/.test(accountNo)) {
     throw new Error("Enter a valid 10-digit account number.");
   }
 
-  // 2. Ensure API method exists
   if (typeof PSBB.verifyRecipientAccount !== "function") {
     throw new Error("Recipient verification API is unavailable.");
   }
 
-  // 3. Query the backend database
   const result = await PSBB.verifyRecipientAccount(accountNo);
 
-  // 4. Check actual backend response
-  if (!result || result.success === false) {
-    throw new Error(result?.message || "Account number not found.");
+  // DEBUG: Tingnan ang actual response
+  console.log("VERIFY RECIPIENT RESULT:", result);
+
+  if (!result || result.success !== true) {
+    throw new Error(
+      result?.message || "Account number not found."
+    );
   }
 
-  // 5. Ensure a real account record was returned
-  //    (naka-mask na ang pangalan: result.masked, wala nang result.username)
-  if (!result.masked || !result.accountNo) {
-    throw new Error("No registered account found.");
+  if (result.exists !== true) {
+    throw new Error("Account does not exist.");
   }
 
-  // 6. Confirm the returned account matches the requested account
-  if (String(result.accountNo) !== accountNo) {
+  const returnedAccountNo = String(result.accountNo || "");
+
+  if (!returnedAccountNo || returnedAccountNo !== accountNo) {
     throw new Error("Account verification mismatch.");
   }
 
-  // 7. Reject inactive or restricted recipients if backend provides status
-  if (
-    result.active === false ||
-    result.is_active === false ||
-    result.canReceive === false
-  ) {
-    throw new Error("This account cannot receive transfers.");
+  if (!result.masked) {
+    throw new Error("Account exists but recipient name is unavailable.");
   }
 
   return {
     masked: result.masked,
-    accountNo: String(result.accountNo)
+    accountNo: returnedAccountNo
   };
 }
 
@@ -490,6 +484,12 @@ sendMoneyForm.addEventListener("submit", async (event) => {
 
     return;
   }
+
+    // Confirmation
+    receiptName.textContent = recipient.masked;
+    accNoReceipt.textContent = verifiedAccountNo;
+    AmntReceipt.textContent = formatPeso(amount)
+    MessReceipt.textContent = message || "No message"
     
 
   if (!confirmed) return;
