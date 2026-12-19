@@ -540,6 +540,7 @@ sendMoneyForm.addEventListener("submit", async (event) => {
 
     // I-refresh ang balance pagkatapos ng padala
     loadBalance();
+    setAmountWarning(false);
 
     // Clear transaction inputs
     amountInput.value = "";
@@ -579,20 +580,24 @@ sendMoneyForm.addEventListener("submit", async (event) => {
 // accountInput at nagka-TypeError. Ang input listener sa itaas na ang gumagawa nito.
 
 // Live check habang nagta-type ng amount
+function setAmountWarning(tooMuch) {
+  const availableEl = document.getElementById("availableBal");
+
+  amountInput.classList.toggle("active", tooMuch);
+  if (availableEl) availableEl.style.display = tooMuch ? "none" : "";
+}
+
 amountInput.addEventListener("input", () => {
+  const tooMuch =
+    currentBalance !== null && Number(amountInput.value) > currentBalance;
 
-  const amt = Number(amountInput.value);
+  setAmountWarning(tooMuch);
 
-  if (currentBalance !== null && amt > currentBalance) {
-      showTransactionResult("Insufficient balance.", "error");
-      hide("availableBal")
-      amountInput.classList.add('.active')
+  if (tooMuch) {
+    showTransactionResult("Insufficient balance.", "error");
   } else {
-    amountInput.classList.remove('.active')
-    show("availableBal")
     clearTransactionResult();
   }
-
 });
 
 function goBack() {

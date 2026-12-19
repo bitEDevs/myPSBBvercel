@@ -895,4 +895,7 @@ function forget() {
   }
 })();
 
+function goToLOg() {
+  window.location.replace("/loginPage.html")
+}
 
