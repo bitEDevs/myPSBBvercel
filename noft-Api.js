@@ -55,11 +55,12 @@ return {
       body: { accountNo },
     }),
 
-  expressSend: (recipient, amount, passcode, message = "") =>
-    call("/api/express-send", {
-      method: "POST",
-      body: { recipient, amount, passcode, message },
-    }),
+  
+expressSend: (recipient, amount, message = "") =>
+  call("/api/express-send", {
+    method: "POST",
+    body: { recipient, amount, message },
+  }),
 
   getNotifications: (type = "", unread = false, limit = 20, offset = 0) => {
     const q = new URLSearchParams({ limit, offset });
