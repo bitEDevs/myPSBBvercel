@@ -1,3 +1,6 @@
+const API_URL = "https://mypsbbbackend.onrender.com";
+const JWT_ENDPOINT = `${API_URL}/api/check-session`;
+
 (function maskUrlPro() {
   const isLocal =
     window.location.hostname === "localhost" ||
@@ -51,7 +54,75 @@
   }
 })();
 
-const API_URL = "https://mypsbbbackend.onrender.com";
+(async () => {
+  const currentPage = window.location.pathname.split("/").pop();
+
+  // Prevent redirect loop on landing page
+  if (currentPage === "index.html" || currentPage === "loginPage.html") {
+    let user;
+
+    try {
+      user = JSON.parse(localStorage.getItem("currentUser"));
+    } catch {
+      user = null;
+    }
+
+    // No token = stay on landing/login page
+    if (!user || !user.token) return;
+
+    // Token exists = verify first
+    try {
+      const res = await fetch(JWT_ENDPOINT, {
+        headers: {
+          Authorization: `Bearer ${user.token}`,
+        },
+      });
+
+      if (res.ok) {
+        window.location.replace("/index2.html");
+        return;
+      }
+
+      if (res.status === 401 || res.status === 403) {
+        localStorage.removeItem("currentUser");
+        return;
+      }
+    } catch (err) {
+      console.error("JWT check failed:", err);
+    }
+
+    return;
+  }
+
+  // Other protected pages
+  let user;
+
+  try {
+    user = JSON.parse(localStorage.getItem("currentUser"));
+  } catch {
+    user = null;
+  }
+
+  if (!user || !user.token) {
+    window.location.replace("/index.html");
+    return;
+  }
+
+  try {
+    const res = await fetch(JWT_ENDPOINT, {
+      headers: {
+        Authorization: `Bearer ${user.token}`,
+      },
+    });
+
+    if (res.status === 401 || res.status === 403) {
+      localStorage.removeItem("currentUser");
+      window.location.replace("/index.html");
+    }
+  } catch (err) {
+    console.error("JWT check failed:", err);
+  }
+})();
 
 // ---------- Helpers ----------
 function $(id) {
@@ -822,78 +893,6 @@ if (resetPassForm) {
 function forget() {
   window.location.replace("/email.html");
 }
-
-
-
-(async () => {
-  const currentPage = window.location.pathname.split("/").pop();
-
-  // Prevent redirect loop on landing page
-  if (currentPage === "index.html" || currentPage === "loginPage.html") {
-    let user;
-
-    try {
-      user = JSON.parse(localStorage.getItem("currentUser"));
-    } catch {
-      user = null;
-    }
-
-    // No token = stay on landing/login page
-    if (!user || !user.token) return;
-
-    // Token exists = verify first
-    try {
-      const res = await fetch(JWT_ENDPOINT, {
-        headers: {
-          Authorization: `Bearer ${user.token}`,
-        },
-      });
-
-      if (res.ok) {
-        window.location.replace("/index2.html");
-        return;
-      }
-
-      if (res.status === 401 || res.status === 403) {
-        localStorage.removeItem("currentUser");
-        return;
-      }
-    } catch (err) {
-      console.error("JWT check failed:", err);
-    }
-
-    return;
-  }
-
-  // Other protected pages
-  let user;
-
-  try {
-    user = JSON.parse(localStorage.getItem("currentUser"));
-  } catch {
-    user = null;
-  }
-
-  if (!user || !user.token) {
-    window.location.replace("/index.html");
-    return;
-  }
-
-  try {
-    const res = await fetch(JWT_ENDPOINT, {
-      headers: {
-        Authorization: `Bearer ${user.token}`,
-      },
-    });
-
-    if (res.status === 401 || res.status === 403) {
-      localStorage.removeItem("currentUser");
-      window.location.replace("/index.html");
-    }
-  } catch (err) {
-    console.error("JWT check failed:", err);
-  }
-})();
 
 function goToLOg() {
   window.location.replace("/loginPage.html")
