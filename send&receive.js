@@ -584,8 +584,12 @@ amountInput.addEventListener("input", () => {
   const amt = Number(amountInput.value);
 
   if (currentBalance !== null && amt > currentBalance) {
-    showTransactionResult("Insufficient balance.", "error");
+      showTransactionResult("Insufficient balance.", "error");
+      hide("availableBal")
+      amountInput.classList.add('.active')
   } else {
+    amountInput.classList.remove('.active')
+    show("availableBal")
     clearTransactionResult();
   }
 
