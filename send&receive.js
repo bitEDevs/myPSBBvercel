@@ -189,6 +189,8 @@ let lookupSeq = 0;
 
 let isSending = false;
 
+let currentBalance = null; // number, galing sa server (null kung hindi pa nakuha)
+
 
 // ===== HELPERS =====
 
@@ -220,6 +222,27 @@ function setSending(sending) {
     ? "Processing Transaction..."
     : "Send Money";
 }
+
+
+// ===== BALANCE (galing sa backend) =====
+
+async function loadBalance() {
+  try {
+    const { balance } = await PSBB.getBalance();
+
+    // String ang balance mula sa server (NUMERIC), kaya gawing Number
+    currentBalance = Number(balance);
+
+    // Ipinapakita kung may <div id="availableBal"></div> sa HTML
+    const el = document.getElementById("availableBal");
+    if (el) el.textContent = "Available balance: " + formatPeso(currentBalance);
+  } catch (err) {
+    currentBalance = null;
+    console.warn("Balance load failed:", err.message);
+  }
+}
+
+loadBalance();
 
 
 // ========================================
@@ -444,6 +467,19 @@ sendMoneyForm.addEventListener("submit", async (event) => {
     return;
   }
 
+  // Kunin ang pinakabagong balance mula sa server bago mag-validate
+  await loadBalance();
+
+  if (currentBalance !== null && amount > currentBalance) {
+
+    showTransactionResult(
+      "Insufficient balance. Available: " + formatPeso(currentBalance),
+      "error"
+    );
+
+    return;
+  }
+
   // Confirmation
   const confirmed = window.confirm(
 
@@ -502,6 +538,9 @@ sendMoneyForm.addEventListener("submit", async (event) => {
 
     );
 
+    // I-refresh ang balance pagkatapos ng padala
+    loadBalance();
+
     // Clear transaction inputs
     amountInput.value = "";
     messageInput.value = "";
@@ -538,6 +577,19 @@ sendMoneyForm.addEventListener("submit", async (event) => {
 // FIX: tinanggal ang lumang `blur` block na gumagamit ng #recipientAccount
 // at #recipientResultName. Walang ganoong element sa HTML mo, kaya null ang
 // accountInput at nagka-TypeError. Ang input listener sa itaas na ang gumagawa nito.
+
+// Live check habang nagta-type ng amount
+amountInput.addEventListener("input", () => {
+
+  const amt = Number(amountInput.value);
+
+  if (currentBalance !== null && amt > currentBalance) {
+    showTransactionResult("Insufficient balance.", "error");
+  } else {
+    clearTransactionResult();
+  }
+
+});
 
 function goBack() {
     window.location.href = "/dashboard.html"
