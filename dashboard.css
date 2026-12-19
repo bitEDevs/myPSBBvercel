@@ -391,6 +391,7 @@ body {
   font-weight: 600;
   cursor: pointer;
   transition: 0.2s;
+  margin-top: 20px;
 }
 
 .mark-read-btn:hover {
@@ -511,6 +512,8 @@ body {
 .notification-date {
   font-size: 11px;
   color: #64748b;
+  display: flex;
+  flex-direction: column;
 }
 
 .notification-body {
@@ -519,6 +522,7 @@ body {
   line-height: 1.7;
   margin-top: 9px;
   overflow-wrap: anywhere;
+  display: flex;
 }
 
 .notification-meta {
@@ -526,6 +530,7 @@ body {
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 12px;
+  flex-direction: column;
 }
 
 .notification-tag {
@@ -534,6 +539,8 @@ body {
   border-radius: 7px;
   background: #1e293b;
   color: #94a3b8;
+  display: flex;
+  flex-direction: column;
 }
 
 .notification-message {
@@ -541,6 +548,7 @@ body {
   font-size: 13px;
   margin-top: 10px;
   overflow-wrap: anywhere;
+  display: flex;
 }
 
 .notification-empty,
@@ -589,6 +597,10 @@ body {
     gap: 12px;
   }
 
+  .notification-reference {
+    display: flex;
+  }
+
   .notification-icon {
     width: 40px;
     height: 40px;
@@ -620,7 +632,7 @@ body {
   font-weight: 600;
   cursor: pointer;
   transition: 0.2s ease;
-  margin-top: 10px;
+  margin-left: 10px;
 }
 
 .delete-notification-btn:hover {

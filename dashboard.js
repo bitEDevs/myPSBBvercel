@@ -1,8 +1,6 @@
 const API_URL = "https://mypsbbbackend.onrender.com";
 const JWT_ENDPOINT = `${API_URL}/api/check-session`;
 
-
-
 (async () => {
   const currentPage = window.location.pathname.split("/").pop();
 
@@ -73,8 +71,6 @@ const JWT_ENDPOINT = `${API_URL}/api/check-session`;
   }
 })();
 
-
-
 (function maskUrlPro() {
   const isLocal =
     window.location.hostname === "localhost" ||
@@ -82,7 +78,9 @@ const JWT_ENDPOINT = `${API_URL}/api/check-session`;
 
   const array = new Uint8Array(64);
   window.crypto.getRandomValues(array);
-  const longHex = Array.from(array, (b) => b.toString(16).padStart(2, "0")).join("");
+  const longHex = Array.from(array, (b) =>
+    b.toString(16).padStart(2, "0"),
+  ).join("");
   const randomUuid = crypto.randomUUID().replace(/-/g, "");
   const extraToken = `${longHex}${randomUuid}`;
 
@@ -91,7 +89,7 @@ const JWT_ENDPOINT = `${API_URL}/api/check-session`;
     window.history.replaceState(
       null,
       "",
-      `${window.location.pathname}?sid=${extraToken}&v=${Date.now().toString(36)}`
+      `${window.location.pathname}?sid=${extraToken}&v=${Date.now().toString(36)}`,
     );
     return;
   }
@@ -101,26 +99,26 @@ const JWT_ENDPOINT = `${API_URL}/api/check-session`;
   const page = path.split("/").pop();
 
   const routeMap = {
-  "": "welcome", // <-- Dati ay "auth", gawing "welcome" para tugma sa ladingIndex.html
-  "ladingIndex": "welcome",
-  "ladingIndex.html": "welcome",
-  "index": "auth",
-  "index.html": "auth",
-  "dashboard": "portal",
-  "dashboard.html": "portal",
-  "loginPage": "access",
-  "loginPage.html": "access",
-  "email": "verify",
-  "email.html": "verify",
-  "resetPass": "recover",
-  "resetPass.html": "recover",
-  "inbox": "message",
-  "inbox.html": "message",
-  "sendMoney": "send",
-  "sendMoney.html": "send",
-  "receiveMoney": "receive",
-  "receiveMoney.html": "receive"
-};
+    "": "welcome", // <-- Dati ay "auth", gawing "welcome" para tugma sa ladingIndex.html
+    ladingIndex: "welcome",
+    "ladingIndex.html": "welcome",
+    index: "auth",
+    "index.html": "auth",
+    dashboard: "portal",
+    "dashboard.html": "portal",
+    loginPage: "access",
+    "loginPage.html": "access",
+    email: "verify",
+    "email.html": "verify",
+    resetPass: "recover",
+    "resetPass.html": "recover",
+    inbox: "message",
+    "inbox.html": "message",
+    sendMoney: "send",
+    "sendMoney.html": "send",
+    receiveMoney: "receive",
+    "receiveMoney.html": "receive",
+  };
 
   let prefix = routeMap[page];
 
@@ -241,22 +239,22 @@ document.addEventListener("DOMContentLoaded", function () {
   if (name) {
     name.textContent = saveUser.username.toUpperCase();
   }
-})
+});
 
 function home() {
-  window.location.replace("/dashboard.html")
+  window.location.replace("/dashboard.html");
 }
 
 function inbox() {
-  window.location.href = "/inbox.html"
+  window.location.href = "/inbox.html";
 }
 
 function sendMoney() {
-  window.location.href = "/sendMoney.html"
+  window.location.href = "/sendMoney.html";
 }
 
 function receiveMoney() {
-  window.location.href = "/receiveMoney.html"
+  window.location.href = "/receiveMoney.html";
 }
 
 // ===== WALLET BALANCE + INBOX BADGE =====
@@ -286,7 +284,8 @@ function setBellBadge(count) {
       "position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;" +
       "border-radius:9px;background:#d6303f;color:#fff;font-size:11px;font-weight:700;" +
       "align-items:center;justify-content:center;";
-    if (getComputedStyle(btn).position === "static") btn.style.position = "relative";
+    if (getComputedStyle(btn).position === "static")
+      btn.style.position = "relative";
     btn.appendChild(badge);
   }
   badge.textContent = count > 99 ? "99+" : count;
@@ -311,8 +310,10 @@ function refreshDashboard() {
 
 refreshDashboard();
 setInterval(() => !document.hidden && refreshDashboard(), 15000);
-document.addEventListener("visibilitychange", () => !document.hidden && refreshDashboard());
-
+document.addEventListener(
+  "visibilitychange",
+  () => !document.hidden && refreshDashboard(),
+);
 
 // ===== INBOX PAGE =====
 document.addEventListener("DOMContentLoaded", () => {
@@ -341,7 +342,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     return parsed.toLocaleString("en-PH", {
       dateStyle: "medium",
-      timeStyle: "short"
+      timeStyle: "short",
     });
   }
 
@@ -372,12 +373,7 @@ document.addEventListener("DOMContentLoaded", () => {
     notificationList.replaceChildren();
 
     try {
-      const result = await PSBB.getNotifications(
-        currentFilter,
-        false,
-        100,
-        0
-      );
+      const result = await PSBB.getNotifications(currentFilter, false, 100, 0);
 
       const notifications = Array.isArray(result)
         ? result
@@ -389,11 +385,11 @@ document.addEventListener("DOMContentLoaded", () => {
         inboxStatus.textContent = "";
         emptyInbox.hidden = false;
         return;
-      } 
+      }
 
       emptyInbox.hidden = true;
 
-      notifications.forEach(notification => {
+      notifications.forEach((notification) => {
         const card = createElement("article", "notification-card");
 
         if (!notification.is_read) {
@@ -404,56 +400,55 @@ document.addEventListener("DOMContentLoaded", () => {
         const title = createElement(
           "h3",
           "notification-title",
-          notification.title || "Notification"
+          notification.title || "Notification",
         );
 
         // BODY
         const body = createElement(
           "p",
           "notification-body",
-          notification.body || ""
+          notification.body || "",
         );
 
         // TYPE
         const type = createElement(
           "small",
           "notification-type",
-          (notification.type || "general").replaceAll("_", " ")
+          (notification.type || "general").replaceAll("_", " "),
         );
 
         // AMOUNT
         const amount = createElement(
           "p",
           "notification-amount",
-          notification.amount !== null &&
-          notification.amount !== undefined
+          notification.amount !== null && notification.amount !== undefined
             ? PSBB.peso(notification.amount)
-            : ""
+            : "",
         );
 
-        // REFERENCE
         const reference = createElement(
           "small",
           "notification-reference",
-          notification.ref_no
-            ? "Reference: " + notification.ref_no
-            : ""
+          notification.ref_no ? "Reference: " + notification.ref_no : "",
         );
+
+        reference.style.display = "block";
+        reference.style.marginTop = "10px";
 
         // COUNTERPARTY
         const counterparty = createElement(
           "small",
           "notification-counterparty",
           notification.counterparty
-            ? "From/To: " + notification.counterparty
-            : ""
+            ? "Source: " + notification.counterparty
+            : "",
         );
 
         // MESSAGE (galing sa nagpadala)
         const note = createElement(
           "small",
           "notification-message",
-          notification.message ? "Message: " + notification.message : ""
+          notification.message ? "Message: " + notification.message : "",
         );
 
         // BALANCE PAGKATAPOS NG TRANSACTION
@@ -461,16 +456,16 @@ document.addEventListener("DOMContentLoaded", () => {
           "small",
           "notification-balance",
           notification.balance_after !== null &&
-          notification.balance_after !== undefined
+            notification.balance_after !== undefined
             ? "Balance: " + PSBB.peso(notification.balance_after)
-            : ""
+            : "",
         );
 
         // DATE
         const date = createElement(
           "small",
           "notification-date",
-          formatDate(notification.created_at)
+          formatDate(notification.created_at),
         );
 
         // ACTIONS
@@ -480,7 +475,7 @@ document.addEventListener("DOMContentLoaded", () => {
           const readBtn = createElement(
             "button",
             "mark-read-btn",
-            "Mark as Read"
+            "Mark as Read",
           );
 
           readBtn.type = "button";
@@ -501,7 +496,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const deleteBtn = createElement(
           "button",
           "delete-notification-btn",
-          "Delete"
+          "Delete",
         );
 
         deleteBtn.type = "button";
@@ -529,15 +524,13 @@ document.addEventListener("DOMContentLoaded", () => {
           note,
           balanceAfter,
           date,
-          actions
+          actions,
         );
 
         notificationList.appendChild(card);
       });
 
-      inboxStatus.textContent =
-        '';
-
+      inboxStatus.textContent = "";
     } catch (error) {
       console.error("Inbox loading error:", error);
 
@@ -546,7 +539,6 @@ document.addEventListener("DOMContentLoaded", () => {
         (error.message || "Please try again.");
 
       emptyInbox.hidden = true;
-
     } finally {
       loading = false;
     }
@@ -563,11 +555,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // FILTER BUTTONS
-  filterButtons.forEach(button => {
+  filterButtons.forEach((button) => {
     button.addEventListener("click", () => {
       currentFilter = button.dataset.filter || "";
 
-      filterButtons.forEach(btn => {
+      filterButtons.forEach((btn) => {
         btn.classList.remove("active");
       });
 
@@ -586,7 +578,6 @@ document.addEventListener("DOMContentLoaded", () => {
         showToast("All notifications marked as read.");
 
         await refreshInbox();
-
       } catch (error) {
         console.error(error);
         showToast(error.message || "Unable to mark all as read.");
@@ -608,7 +599,6 @@ document.addEventListener("DOMContentLoaded", () => {
       refreshInbox();
     }
   }, 60000);
-
 });
 
 // ===== RECIPIENT LOOKUP (SAFE FOR MULTIPLE PAGES) =====
@@ -654,7 +644,6 @@ if (recipientInput && sendBtn && recipientResult) {
         verifiedRecipient = r.username;
         setResult("✓ Sending to: " + r.username, "ok");
         sendBtn.disabled = false;
-
       } catch (err) {
         if (mySeq !== lookupSeq) return;
 
@@ -665,7 +654,6 @@ if (recipientInput && sendBtn && recipientResult) {
 
   sendBtn.disabled = true;
 }
-
 
 async function loadAccountNumber() {
   const el = document.getElementById("accNoDis");
@@ -688,11 +676,7 @@ async function loadAccountNumber() {
       return;
     }
 
-    el.textContent = accountNo.replace(
-      /(\d{4})(\d{4})(\d{2})/,
-      "$1 $2 $3"
-    );
-
+    el.textContent = accountNo.replace(/(\d{4})(\d{4})(\d{2})/, "$1 $2 $3");
   } catch (err) {
     console.error("Account number error:", err);
     el.textContent = "Unable to load";
@@ -702,10 +686,9 @@ async function loadAccountNumber() {
 loadAccountNumber();
 
 function Send() {
-  window.location.href = "/sendMoney.html"
+  window.location.href = "/sendMoney.html";
   setLoader(true);
 }
-
 
 function renderNotification(n) {
   const card = document.createElement("article");
