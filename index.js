@@ -1,7 +1,79 @@
+"use strict";
+
 const API_URL = "https://mypsbbbackend.onrender.com";
 const JWT_ENDPOINT = `${API_URL}/api/check-session`;
 
+// Kabaligtaran ng routeMap: prefix -> totoong page
+const PREFIX_TO_PAGE = {
+  welcome: "ladingIndex.html",
+  auth: "index.html",
+  portal: "dashboard.html",
+  access: "loginPage.html",
+  verify: "email.html",
+  recover: "resetPass.html",
+  message: "inbox.html",
+  send: "sendMoney.html",
+  receive: "receiveMoney.html",
+};
+
+// Mga page na bukas sa lahat (walang kailangang login)
+const PUBLIC_PAGES = ["", "index.html", "ladingIndex.html", "loginPage.html"];
+
+// Totoong pangalan ng page kahit naka-mask ang URL. Kinukuha ISANG BESES, bago mag-mask.
+const REAL_PAGE = (() => {
+  const path = window.location.pathname;
+  if (path.startsWith("/s/")) return PREFIX_TO_PAGE[path.split("/")[2]] || "";
+  return path.split("/").pop();
+})();
+
+function readUser() {
+  try {
+    return JSON.parse(localStorage.getItem("currentUser"));
+  } catch {
+    return null;
+  }
+}
+
+async function verifySession(token) {
+  try {
+    const res = await fetch(JWT_ENDPOINT, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    // Explicit na unauthorized lang ang ire-redirect, hindi ang timeout ng Render
+    if (res.status === 401 || res.status === 403) {
+      localStorage.removeItem("currentUser");
+      window.location.replace("/index.html");
+    }
+  } catch (err) {
+    console.error("JWT check failed:", err);
+  }
+}
+
+// ---------- GUARD ----------
+(function guard() {
+  const user = readUser();
+  const hasToken = !!(user && user.token);
+
+  if (PUBLIC_PAGES.includes(REAL_PAGE)) {
+    // May token na: diretso agad sa home, walang hinihintay na fetch.
+    // Ang home page ang magve-verify at ibabalik ka rito kung expired.
+    if (hasToken) window.location.replace("/index2.html");
+    return;
+  }
+
+  // Protected page
+  if (!hasToken) {
+    window.location.replace("/index.html");
+    return;
+  }
+  verifySession(user.token);
+})();
+
+// ---------- MASK URL ----------
 (function maskUrlPro() {
+  // Naka-mask na (may sid)? Huwag nang baguhin ulit.
+  if (new URLSearchParams(window.location.search).has("sid")) return;
+
   const isLocal =
     window.location.hostname === "localhost" ||
     window.location.hostname === "127.0.0.1";
@@ -12,7 +84,6 @@ const JWT_ENDPOINT = `${API_URL}/api/check-session`;
   const randomUuid = crypto.randomUUID().replace(/-/g, "");
   const extraToken = `${longHex}${randomUuid}`;
 
-  // 1. Kung nasa LOCALHOST / Live Server ka (walang vercel.json support):
   if (isLocal) {
     window.history.replaceState(
       null,
@@ -22,105 +93,32 @@ const JWT_ENDPOINT = `${API_URL}/api/check-session`;
     return;
   }
 
-  // 2. Kung nasa LIVE VERCEL SITE na (gagana ang vercel.json rewrites):
-  const path = window.location.pathname;
-  const page = path.split("/").pop();
-
   const routeMap = {
-  "": "welcome", // <-- Dati ay "auth", gawing "welcome" para tugma sa ladingIndex.html
-  "index": "welcome",
-  "index.html": "welcome",
-  "index2": "auth",
-  "index2.html": "auth",
-  "dashboard": "portal",
-  "dashboard.html": "portal",
-  "loginPage": "access",
-  "loginPage.html": "access",
-  "email": "verify",
-  "email.html": "verify",
-  "resetPass": "recover",
-  "resetPass.html": "recover"
-};
+    "": "welcome",
+    "ladingIndex": "welcome",
+    "ladingIndex.html": "welcome",
+    "index": "auth",
+    "index.html": "auth",
+    "dashboard": "portal",
+    "dashboard.html": "portal",
+    "loginPage": "access",
+    "loginPage.html": "access",
+    "email": "verify",
+    "email.html": "verify",
+    "resetPass": "recover",
+    "resetPass.html": "recover",
+    "inbox": "message",
+    "inbox.html": "message",
+    "sendMoney": "send",
+    "sendMoney.html": "send",
+    "receiveMoney": "receive",
+    "receiveMoney.html": "receive"
+  };
 
-  let prefix = routeMap[page];
-
-  if (!prefix && path.startsWith("/s/")) {
-    prefix = path.split("/")[2];
-  }
-
+  const prefix = routeMap[REAL_PAGE];
   if (prefix) {
     const newUrl = `/s/${prefix}/${extraToken}?sid=${randomUuid}&v=${Date.now().toString(36)}`;
     window.history.replaceState(null, "", newUrl);
-  }
-})();
-
-(async () => {
-  const currentPage = window.location.pathname.split("/").pop();
-
-  // Prevent redirect loop on landing page
-  if (currentPage === "index.html" || currentPage === "loginPage.html") {
-    let user;
-
-    try {
-      user = JSON.parse(localStorage.getItem("currentUser"));
-    } catch {
-      user = null;
-    }
-
-    // No token = stay on landing/login page
-    if (!user || !user.token) return;
-
-    // Token exists = verify first
-    try {
-      const res = await fetch(JWT_ENDPOINT, {
-        headers: {
-          Authorization: `Bearer ${user.token}`,
-        },
-      });
-
-      if (res.ok) {
-        window.location.replace("/index2.html");
-        return;
-      }
-
-      if (res.status === 401 || res.status === 403) {
-        localStorage.removeItem("currentUser");
-        return;
-      }
-    } catch (err) {
-      console.error("JWT check failed:", err);
-    }
-
-    return;
-  }
-
-  // Other protected pages
-  let user;
-
-  try {
-    user = JSON.parse(localStorage.getItem("currentUser"));
-  } catch {
-    user = null;
-  }
-
-  if (!user || !user.token) {
-    window.location.replace("/index.html");
-    return;
-  }
-
-  try {
-    const res = await fetch(JWT_ENDPOINT, {
-      headers: {
-        Authorization: `Bearer ${user.token}`,
-      },
-    });
-
-    if (res.status === 401 || res.status === 403) {
-      localStorage.removeItem("currentUser");
-      window.location.replace("/index.html");
-    }
-  } catch (err) {
-    console.error("JWT check failed:", err);
   }
 })();
 
