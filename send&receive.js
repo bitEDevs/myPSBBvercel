@@ -165,7 +165,8 @@ function showToast(mess) {
 
 const recipientInput = document.getElementById("recipientInput");
 const recipientResult = document.getElementById("recipientResult");
-const message = document.getElementById("transferMessage").value.trim();
+const messageInput = document.getElementById("transferMessage");
+const message = messageInput.value.trim();
 
 const amountInput = document.getElementById("amountInput");
 
@@ -439,7 +440,7 @@ sendMoneyForm.addEventListener("submit", async (event) => {
 
     "Amount: " + formatPeso(amount) + "\n\n" +
       
-    "Message: " + message  + "\n\n" +
+    "Message: " + (message || "No Message")  + "\n\n" +
 
     "Continue with this transaction?"
 
@@ -477,7 +478,9 @@ sendMoneyForm.addEventListener("submit", async (event) => {
 
       "Amount: " + formatPeso(result.amount ?? amount) + "\n" +
 
-      "Reference Number: " + (result.refNo || "N/A"),
+      "Reference Number: " + (result.refNo || "N/A") +
+      
+      "Message:" + (message || "No Message") + "\n" +
 
       "success"
 
