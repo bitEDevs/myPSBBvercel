@@ -139,6 +139,14 @@ const JWT_ENDPOINT = `${API_URL}/api/check-session`;
 // TOAST
 // ========================================
 
+// FIX: nasa loob ng #main ang #toastNotif sa HTML mo. Kapag nakatago ang #main
+// (nasa receipt screen), hindi nakikita ang mga toast at error. Inilipat sa <body>.
+const toastBox = document.getElementById("toastNotif");
+
+if (toastBox && toastBox.closest("#main")) {
+  document.body.appendChild(toastBox);
+}
+
 function showToast(mess) {
   const container = document.getElementById("toastNotif");
   if (!container) return;
@@ -174,8 +182,9 @@ const receiptName = document.getElementById("receiptName");
 const accNoReceipt = document.getElementById("accNoReceipt");
 const BalReceipt = document.getElementById("BalReceipt");
 const AmntReceipt = document.getElementById("AmntReceipt");
-const MessReceipt = document.getElementById("MessReceipt");
+const MessReceipt = document.getElementById("MessReceipt"); // wala sa HTML mo ngayon; null-safe
 const TotalReceipt = document.getElementById("TotalReceipt");
+const receiptTitle = document.querySelector("#mainReceipt h1");
 
 const sendBtn = document.getElementById("sendBtn");
 const conBtn = document.getElementById("conBtn");
@@ -186,17 +195,26 @@ const availableBal = document.getElementById("availableBal");
 
 const MAX_MESSAGE_LENGTH = 100;
 
+// Ang lahat ng validation ay ginagawa ng JS. Kapag may required/min/step na hindi pumasa
+// habang nakatago ang form, tahimik na hinaharang ng browser ang submit.
+if (sendMoneyForm) sendMoneyForm.noValidate = true;
+
 // ========================================
 // STATE
 // ========================================
 
-let verifiedRecipient = null;
+let verifiedRecipient = null; // naka-mask na pangalan
 let verifiedAccountNo = null;
 
 let lookupTimer = null;
 let lookupSeq = 0;
 
 let isSending = false;
+let proceeding = false;
+
+let confirmStep = false;      // true kapag nasa receipt (confirm) screen na
+let transferComplete = false; // true kapag tapos na ang padala
+let pending = null;           // detalye ng padala na kinumpirma sa receipt screen
 
 let currentBalance = null;
 let balanceLoaded = false;
@@ -254,25 +272,56 @@ function maskNameLocal(name) {
     .join(" ");
 }
 
-function setSending(sending) {
-  isSending = sending;
+// FIX: isang lugar na lang ang nagse-set ng estado ng DALAWANG button.
+// Dati, ang conBtn lang ang ina-update ng balance loader at ng setSending, kaya ang
+// sendBtn (nasa receipt screen) ay nanatiling disabled kapag natapos ang balance
+// pagkatapos ng pag-verify ng account.
+function syncButtons() {
+  const ready =
+    !!verifiedAccountNo && balanceLoaded && !balanceLoading && !isSending;
 
-  if (!conBtn) return;
+  if (conBtn) {
+    conBtn.disabled = !ready;
+    conBtn.textContent = "Continue";
+  }
 
-  conBtn.disabled =
-    sending ||
-    !verifiedAccountNo ||
-    !balanceLoaded ||
-    balanceLoading;
-
-  conBtn.textContent = sending
-    ? "Processing Transaction..."
-    : "Send Money";
+  if (sendBtn) {
+    if (transferComplete) {
+      sendBtn.disabled = false;
+      sendBtn.textContent = "Done";
+    } else {
+      sendBtn.disabled = !ready;
+      sendBtn.textContent = isSending
+        ? "Processing Transaction..."
+        : "Send Money";
+    }
+  }
 }
 
-// FIX: null-safe. Dati, kapag may nawawalang element (backBtn, h1, main, mainReceipt),
-// nagka-TypeError DITO pagkatapos nang naipadala na ang pera, kaya mukhang failed ang transfer.
-function proceedBtn() {
+function setSending(sending) {
+  isSending = sending;
+  syncButtons();
+}
+
+// ========================================
+// SCREENS (form <-> receipt)
+// ========================================
+
+function showFormScreen() {
+  const restore = (id) => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = ""; // ibalik sa orihinal na display (hindi "flex")
+  };
+
+  restore("backBtn");
+  restore("h1");
+  restore("main");
+
+  const receipt = document.getElementById("mainReceipt");
+  if (receipt) receipt.style.display = "none";
+}
+
+function showReceiptScreen() {
   const hideEl = (id) => {
     const el = document.getElementById(id);
     if (el) el.style.display = "none";
@@ -286,27 +335,42 @@ function proceedBtn() {
   if (receipt) receipt.style.display = "flex";
 }
 
+// Para sa "Back" sa receipt screen
 function backToSend() {
-  const showEl = (id) => {
-    const el = document.getElementById(id);
-    if (el) el.style.display = "flex";
-  };
+  if (isSending) return;
 
-  showEl("backBtn");
-  showEl("h1");
-  showEl("main");
+  if (transferComplete) {
+    // Tapos na ang padala: simulan ulit ang bagong padala
+    transferComplete = false;
 
-  const receipt = document.getElementById("mainReceipt");
-  if (receipt) receipt.style.display = "none";
+    if (receiptTitle) receiptTitle.textContent = "Confirm Transfer";
+    if (sendBtn) sendBtn.type = "submit";
+
+    loadBalance();
+  }
+
+  confirmStep = false;
+  pending = null;
+
+  showFormScreen();
+  syncButtons();
+}
+
+function fillReceipt(v) {
+  if (receiptName) receiptName.textContent = v.masked;
+  if (accNoReceipt) accNoReceipt.textContent = v.accountNo;
+  if (BalReceipt) BalReceipt.textContent = formatPeso(currentBalance);
+  if (AmntReceipt) AmntReceipt.textContent = formatPeso(v.amount);
+  if (MessReceipt) MessReceipt.textContent = "Personal Savings";
+  if (TotalReceipt) TotalReceipt.textContent = formatPeso(v.amount);
 }
 
 // ========================================
 // BALANCE
 // ========================================
 
-// FIX: iisang request lang sa bawat oras, at ang ibang tumawag habang naglo-load pa
-// ay hihintayin ang parehong request. Dati, kapag pinindot ang Send habang naglo-load pa,
-// nagre-return ito ng false at lumalabas ang "balance could not be loaded".
+// Iisang request lang sa bawat oras; ang ibang tumawag habang naglo-load pa
+// ay hihintayin ang parehong request.
 let balancePromise = null;
 
 function loadBalance() {
@@ -324,9 +388,7 @@ async function doLoadBalance() {
   balanceLoaded = false;
   balanceError = null;
 
-  if (conBtn) {
-    conBtn.disabled = true;
-  }
+  syncButtons();
 
   if (availableBal) {
     availableBal.textContent = "Loading balance...";
@@ -384,10 +446,7 @@ async function doLoadBalance() {
 
   } finally {
     balanceLoading = false;
-
-    if (conBtn) {
-      conBtn.disabled = !verifiedAccountNo || !balanceLoaded || isSending;
-    }
+    syncButtons();
   }
 }
 
@@ -449,7 +508,7 @@ async function validateRecipientAccount(accountNo) {
 // RECIPIENT INPUT VALIDATION
 // ========================================
 
-if (recipientInput && conBtn && sendBtn) {
+if (recipientInput) {
   recipientInput.addEventListener("input", () => {
     clearTimeout(lookupTimer);
 
@@ -458,8 +517,7 @@ if (recipientInput && conBtn && sendBtn) {
     verifiedRecipient = null;
     verifiedAccountNo = null;
 
-    sendBtn.disabled = true;
-    conBtn.disabled = true;
+    syncButtons();
     clearTransactionResult();
 
     const accountNo = recipientInput.value.trim();
@@ -506,8 +564,7 @@ if (recipientInput && conBtn && sendBtn) {
           "success"
         );
 
-        sendBtn.disabled = !balanceLoaded || balanceLoading;
-        conBtn.disabled = !balanceLoaded || balanceLoading;
+        syncButtons();
 
       } catch (error) {
         if (currentSeq !== lookupSeq) return;
@@ -515,8 +572,7 @@ if (recipientInput && conBtn && sendBtn) {
         verifiedRecipient = null;
         verifiedAccountNo = null;
 
-        sendBtn.disabled = true;
-        conBtn.disabled = true;
+        syncButtons();
 
         setRecipientResult(error.message, "error");
       }
@@ -525,83 +581,80 @@ if (recipientInput && conBtn && sendBtn) {
 }
 
 // ========================================
-// SEND MONEY TRANSACTION
+// FORM VALIDATION (ginagamit ng Continue at ng Send)
 // ========================================
 
-if (sendMoneyForm) {
-  sendMoneyForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
+// Ibabalik ang { error } o ang detalye ng padala
+function validateTransferForm() {
+  if (!verifiedAccountNo) {
+    return { error: "Please verify the recipient account first." };
+  }
 
-    if (isSending) return;
+  if (recipientInput?.value.trim() !== verifiedAccountNo) {
+    verifiedRecipient = null;
+    verifiedAccountNo = null;
+    syncButtons();
 
+    return { error: "Recipient account changed. Please verify again." };
+  }
+
+  const message = messageInput ? messageInput.value.trim() : "";
+
+  if (message.length > MAX_MESSAGE_LENGTH) {
+    return { error: `Message must be ${MAX_MESSAGE_LENGTH} characters or less.` };
+  }
+
+  const amountText = amountInput ? amountInput.value.trim() : "";
+  const amount = Number(amountText);
+
+  if (!amountText || !Number.isFinite(amount) || amount <= 0) {
+    return { error: "Please enter a valid transfer amount." };
+  }
+
+  if (!/^\d+(\.\d{1,2})?$/.test(amountText)) {
+    return { error: "Amount must not exceed 2 decimal places." };
+  }
+
+  return {
+    accountNo: verifiedAccountNo,
+    masked: verifiedRecipient,
+    amountText,
+    amount,
+    message,
+  };
+}
+
+// ========================================
+// CONTINUE BUTTON: i-validate, punan ang receipt, ipakita ang receipt screen
+// (dito dapat napupunan ang receipt, hindi pagkatapos ng padala)
+// ========================================
+
+async function proceedBtn() {
+  if (isSending || proceeding) return;
+
+  proceeding = true;
+
+  try {
     clearTransactionResult();
 
-    if (!verifiedAccountNo) {
-      showTransactionResult(
-        "Please verify the recipient account first.",
-        "error"
-      );
+    const v = validateTransferForm();
+
+    if (v.error) {
+      showTransactionResult(v.error, "error");
       return;
     }
 
-    const currentAccountNo = recipientInput?.value.trim();
-
-    if (currentAccountNo !== verifiedAccountNo) {
-      verifiedRecipient = null;
-      verifiedAccountNo = null;
-
-      if (sendBtn) sendBtn.disabled = true;
-      if (conBtn) conBtn.disabled = true;
-
-      showTransactionResult(
-        "Recipient account changed. Please verify again.",
-        "error"
-      );
-
-      return;
-    }
-
-    const message = messageInput ? messageInput.value.trim() : "";
-
-    if (message.length > MAX_MESSAGE_LENGTH) {
-      showTransactionResult(
-        `Message must be ${MAX_MESSAGE_LENGTH} characters or less.`,
-        "error"
-      );
-      return;
-    }
-
-    const amountText = amountInput ? amountInput.value.trim() : "";
-    const amount = Number(amountText);
-
-    if (!amountText || !Number.isFinite(amount) || amount <= 0) {
-      showTransactionResult(
-        "Please enter a valid transfer amount.",
-        "error"
-      );
-      return;
-    }
-
-    if (!/^\d+(\.\d{1,2})?$/.test(amountText)) {
-      showTransactionResult(
-        "Amount must not exceed 2 decimal places.",
-        "error"
-      );
-      return;
-    }
-
-    // Refresh balance before validation
     const balanceOK = await loadBalance();
 
     if (!balanceOK || currentBalance === null) {
       showTransactionResult(
-        "Cannot send money because your balance could not be loaded.",
+        "Cannot continue because your balance could not be loaded.",
         "error"
       );
       return;
     }
 
-    if (amount > currentBalance) {
+    if (v.amount > currentBalance) {
       showTransactionResult(
         "Insufficient balance. Available: " + formatPeso(currentBalance),
         "error"
@@ -609,6 +662,47 @@ if (sendMoneyForm) {
       return;
     }
 
+    pending = v;
+    confirmStep = true;
+
+    fillReceipt(v);
+    showReceiptScreen();
+    syncButtons();
+
+  } finally {
+    proceeding = false;
+  }
+}
+
+// ========================================
+// SEND BUTTON (submit ng form): dito talaga nagpapadala
+// ========================================
+
+// Bumalik sa form screen at ipakita ang error doon
+function failToForm(message) {
+  confirmStep = false;
+  pending = null;
+
+  showFormScreen();
+  showTransactionResult(message, "error");
+  showToast(message);
+}
+
+if (sendMoneyForm) {
+  sendMoneyForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (isSending || transferComplete) return;
+
+    // Kapag Enter ang pinindot habang nasa form screen: dalhin sa receipt, HUWAG magpadala
+    if (!confirmStep || !pending) {
+      await proceedBtn();
+      return;
+    }
+
+    const p = pending;
+
+    clearTransactionResult();
     setSending(true);
 
     // Kapag true na ito, naipadala na ang pera sa server. Anumang error pagkatapos nito
@@ -616,10 +710,20 @@ if (sendMoneyForm) {
     let transferDone = false;
 
     try {
+      const balanceOK = await loadBalance();
+
+      if (!balanceOK || currentBalance === null) {
+        throw new Error("Cannot send money because your balance could not be loaded.");
+      }
+
+      if (p.amount > currentBalance) {
+        throw new Error("Insufficient balance. Available: " + formatPeso(currentBalance));
+      }
+
       const result = await PSBB.expressSend(
-        verifiedAccountNo,
-        amountText,
-        message
+        p.accountNo,
+        p.amountText,
+        p.message
       );
 
       console.log("EXPRESS SEND RESULT:", result);
@@ -629,28 +733,31 @@ if (sendMoneyForm) {
       }
 
       transferDone = true;
+      transferComplete = true;
+      confirmStep = false;
+      pending = null;
 
-      // Update receipt/confirmation elements if they exist
-      if (receiptName) receiptName.textContent = verifiedRecipient;
-      if (accNoReceipt) accNoReceipt.textContent = verifiedAccountNo;
-      if (BalReceipt) BalReceipt.textContent = formatPeso(currentBalance);
-      if (AmntReceipt) AmntReceipt.textContent = `PHP ${amount}.00`;
-      if (MessReceipt) MessReceipt.textContent = "Personal Savings";
-      if (TotalReceipt) TotalReceipt.textContent = `${formatPeso(amount)}`;
+      verifiedRecipient = null;
+      verifiedAccountNo = null;
 
-      proceedBtn()
+      // Ipakita na tagumpay
+      if (receiptTitle) receiptTitle.textContent = "Transfer Successful";
+      if (sendBtn) sendBtn.type = "button";
 
-      // Refresh balance after transaction
+      showToast(
+        "Sent " + formatPeso(p.amount) + ". Ref: " + (result.refNo || "N/A")
+      );
+
+      // I-refresh ang balance at ipakita ang bago sa receipt
       await loadBalance();
+      if (BalReceipt && currentBalance !== null) {
+        BalReceipt.textContent = formatPeso(currentBalance);
+      }
 
       setAmountWarning(false);
 
       if (amountInput) amountInput.value = "";
       if (messageInput) messageInput.value = "";
-
-      verifiedRecipient = null;
-      verifiedAccountNo = null;
-
       if (recipientInput) recipientInput.value = "";
 
       setRecipientResult("");
@@ -664,28 +771,19 @@ if (sendMoneyForm) {
       } else {
         console.error("Send Money Error:", error);
 
-        showTransactionResult(
-          error.message || "Transaction failed. Please try again.",
-          "error"
-        );
-
-        // Kung nakatago ang #transactionResult sa disenyo mo, makikita pa rin ang error
-        showToast(error.message || "Transaction failed. Please try again.");
+        failToForm(error.message || "Transaction failed. Please try again.");
       }
 
     } finally {
-      isSending = false;
-
-      if (sendBtn) {
-        sendBtn.disabled = !verifiedAccountNo || !balanceLoaded;
-        sendBtn.textContent = "Send Money";
-      }
-
-      if (conBtn) {
-        conBtn.disabled = !verifiedAccountNo || !balanceLoaded;
-        conBtn.textContent = "Continue";
-      }
+      setSending(false);
     }
+  });
+}
+
+// Pagkatapos ng successful na padala, ang "Done" button (dating Send Money) ay babalik sa dashboard
+if (sendBtn) {
+  sendBtn.addEventListener("click", () => {
+    if (transferComplete) goBack();
   });
 }
 
