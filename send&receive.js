@@ -615,8 +615,6 @@ if (sendMoneyForm) {
       if (AmntReceipt) AmntReceipt.textContent = `PHP ${amount}`;
       if (MessReceipt) MessReceipt.textContent = "Personal Savings";
 
-      sendMo();
-
       // Refresh balance after transaction
       await loadBalance();
 
