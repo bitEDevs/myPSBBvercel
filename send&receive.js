@@ -268,7 +268,9 @@ function setSending(sending) {
 }
 
 function sendMo() {
-  window.location.href = "/receipt.html";
+  document.getElementById('main').style.display = "none";
+  document.getElementById('mainReceipt').style.display = "flex";
+  setLoader(true)
 }
 
 // ========================================

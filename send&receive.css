@@ -167,3 +167,23 @@ input::-webkit-inner-spin-button {
     align-items: center;
     font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
 }
+
+.mainReceipt {
+  position: fixed;
+  display: flex;
+  inset: 0;
+  top: 100px;
+  animation: slideToLeft 1s;
+  display: none;
+}
+
+@keyframes slideToLeft {
+  from {
+    opacity: 0;
+    transform: translateX(100px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0px);
+  }
+}
