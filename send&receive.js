@@ -391,7 +391,7 @@ async function doLoadBalance() {
   syncButtons();
 
   if (availableBal) {
-    availableBal.textContent = currentBalance;
+    availableBal.textContent = "Available balance: " + formatPeso(currentBalance);;
   }
 
   try {
