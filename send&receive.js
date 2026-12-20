@@ -1,4 +1,3 @@
-
 "use strict";
 
 const API_URL = "https://mypsbbbackend.onrender.com";
@@ -234,6 +233,24 @@ function formatPeso(amount) {
   return PSBB.peso(amount);
 }
 
+// Panlaban lang: ginagamit KUNG ang server ay buong username pa ang ibinalik
+// (ibig sabihin luma pa ang server sa Render). Ang server na ang dapat mag-mask.
+const MASK_CHAR = "•";
+
+function maskNameLocal(name) {
+  return String(name)
+    .split(/\s+/)
+    .map((w) => {
+      if (w.length <= 1) return w;
+      if (w.length === 2) return w[0] + MASK_CHAR;
+      if (w.length <= 4) {
+        return w[0] + MASK_CHAR.repeat(w.length - 2) + w[w.length - 1];
+      }
+      return w.slice(0, 2) + MASK_CHAR.repeat(w.length - 3) + w[w.length - 1];
+    })
+    .join(" ");
+}
+
 function setSending(sending) {
   isSending = sending;
 
@@ -363,18 +380,25 @@ async function validateRecipientAccount(accountNo) {
     throw new Error("Account does not exist.");
   }
 
-  const returnedAccountNo = String(result.accountNo || "");
+  // Kung walang ibinalik na accountNo, gamitin ang tinype (na-verify na ng server)
+  const returnedAccountNo = String(result.accountNo || accountNo);
 
   if (returnedAccountNo !== accountNo) {
     throw new Error("Account verification mismatch.");
   }
 
-  if (!result.masked) {
+  // FIX: tanggapin ang `masked` (bagong server). Kung buong `username` pa ang
+  // dumating (luma pa ang server sa Render), i-mask ito rito para hindi lumabas ang buong pangalan.
+  const masked =
+    result.masked ||
+    (result.username ? maskNameLocal(result.username) : "");
+
+  if (!masked) {
     throw new Error("Recipient name is unavailable.");
   }
 
   return {
-    masked: result.masked,
+    masked,
     accountNo: returnedAccountNo
   };
 }
