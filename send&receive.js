@@ -178,6 +178,7 @@ const MessReceipt = document.getElementById("MessReceipt");
 const TotalReceipt = document.getElementById("TotalReceipt");
 
 const sendBtn = document.getElementById("sendBtn");
+const conBtn = document.getElementById("conBtn");
 const sendMoneyForm = document.getElementById("sendMoneyForm");
 
 const transactionResult = document.getElementById("transactionResult");
@@ -256,22 +257,22 @@ function maskNameLocal(name) {
 function setSending(sending) {
   isSending = sending;
 
-  if (!sendBtn) return;
+  if (!conBtn) return;
 
-  sendBtn.disabled =
+  conBtn.disabled =
     sending ||
     !verifiedAccountNo ||
     !balanceLoaded ||
     balanceLoading;
 
-  sendBtn.textContent = sending
+  conBtn.textContent = sending
     ? "Processing Transaction..."
     : "Send Money";
 }
 
 // FIX: null-safe. Dati, kapag may nawawalang element (backBtn, h1, main, mainReceipt),
 // nagka-TypeError DITO pagkatapos nang naipadala na ang pera, kaya mukhang failed ang transfer.
-function sendMo() {
+function proceedBtn() {
   const hideEl = (id) => {
     const el = document.getElementById(id);
     if (el) el.style.display = "none";
@@ -323,8 +324,8 @@ async function doLoadBalance() {
   balanceLoaded = false;
   balanceError = null;
 
-  if (sendBtn) {
-    sendBtn.disabled = true;
+  if (conBtn) {
+    conBtn.disabled = true;
   }
 
   if (availableBal) {
@@ -384,8 +385,8 @@ async function doLoadBalance() {
   } finally {
     balanceLoading = false;
 
-    if (sendBtn) {
-      sendBtn.disabled = !verifiedAccountNo || !balanceLoaded || isSending;
+    if (conBtn) {
+      conBtn.disabled = !verifiedAccountNo || !balanceLoaded || isSending;
     }
   }
 }
@@ -448,7 +449,7 @@ async function validateRecipientAccount(accountNo) {
 // RECIPIENT INPUT VALIDATION
 // ========================================
 
-if (recipientInput && sendBtn) {
+if (recipientInput && conBtn && sendBtn) {
   recipientInput.addEventListener("input", () => {
     clearTimeout(lookupTimer);
 
@@ -458,6 +459,7 @@ if (recipientInput && sendBtn) {
     verifiedAccountNo = null;
 
     sendBtn.disabled = true;
+    conBtn.disabled = true;
     clearTransactionResult();
 
     const accountNo = recipientInput.value.trim();
@@ -505,6 +507,7 @@ if (recipientInput && sendBtn) {
         );
 
         sendBtn.disabled = !balanceLoaded || balanceLoading;
+        conBtn.disabled = !balanceLoaded || balanceLoading;
 
       } catch (error) {
         if (currentSeq !== lookupSeq) return;
@@ -513,6 +516,7 @@ if (recipientInput && sendBtn) {
         verifiedAccountNo = null;
 
         sendBtn.disabled = true;
+        conBtn.disabled = true;
 
         setRecipientResult(error.message, "error");
       }
@@ -547,6 +551,7 @@ if (sendMoneyForm) {
       verifiedAccountNo = null;
 
       if (sendBtn) sendBtn.disabled = true;
+      if (conBtn) conBtn.disabled = true;
 
       showTransactionResult(
         "Recipient account changed. Please verify again.",
@@ -674,6 +679,11 @@ if (sendMoneyForm) {
       if (sendBtn) {
         sendBtn.disabled = !verifiedAccountNo || !balanceLoaded;
         sendBtn.textContent = "Send Money";
+      }
+
+      if (conBtn) {
+        conBtn.disabled = !verifiedAccountNo || !balanceLoaded;
+        conBtn.textContent = "Continue";
       }
     }
   });
