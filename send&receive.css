@@ -184,19 +184,31 @@ input::-webkit-inner-spin-button {
 
 .sentReceipt {
   position: fixed;
-  left: 0;
-  right: 0;
   inset: 0;
   height: max-content;
+  border-radius: 20px 20px 0 0;
+  border-top: 8px solid var(--sunlit-coin);
   display: flex;
   flex-direction: column;
   margin: auto;
   width: max-content;
   align-items: center;
   background: #064e3b;
-  padding: 20px;
+  padding: 20px 20px 36px;
   font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
   animation: slideToLeft 1s;
+  -webkit-mask-image:
+    linear-gradient(#000 0 0),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='14' viewBox='0 0 20 14'%3E%3Cpolygon points='0,0 10,14 20,0' fill='%23000'/%3E%3C/svg%3E");
+  -webkit-mask-size: 100% calc(100% - 14px), 20px 14px;
+  -webkit-mask-position: top, bottom;
+  -webkit-mask-repeat: no-repeat, repeat-x;
+  mask-image:
+    linear-gradient(#000 0 0),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='14' viewBox='0 0 20 14'%3E%3Cpolygon points='0,0 10,14 20,0' fill='%23000'/%3E%3C/svg%3E");
+  mask-size: 100% calc(100% - 14px), 20px 14px;
+  mask-position: top, bottom;
+  mask-repeat: no-repeat, repeat-x;
   display: none;
 }
 
