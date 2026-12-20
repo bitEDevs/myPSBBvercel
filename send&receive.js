@@ -570,18 +570,8 @@ if (sendMoneyForm) {
     if (AmntReceipt) AmntReceipt.textContent = formatPeso(amount);
     if (MessReceipt) MessReceipt.textContent = message || "No message";
 
-    // Confirmation prompt
-    const confirmTransfer = window.confirm(
-      "Confirm Money Transfer\n\n" +
-      "Recipient: " + verifiedRecipient + "\n" +
-      "Account Number: " + verifiedAccountNo + "\n" +
-      "Amount: " + formatPeso(amount) + "\n" +
-      "Message: " + (message || "No message") + "\n\n" +
-      "Proceed with this transaction?"
-    );
-
     if (!confirmTransfer) {
-      showTransactionResult("Transaction cancelled.", "error");
+      showToast("Transaction cancelled.", "error");
       return;
     }
 
