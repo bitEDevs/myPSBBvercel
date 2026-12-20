@@ -61,9 +61,6 @@
 
 <button style="margin-top: 10px; padding: 12px; width: 100%; font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif; font-weight: 700; font-size: 17px; border-radius: 10px; background: #d4af37; cursor: pointer; border: none; outline: none; color: white;" type="button" onclick="proceedBtn()" id="conBtn" disabled>Continue</button>
       </form>
-      <!-- TOAST MESSAGE -->
-    <div id="toastNotif"></div>
-
     </main>
 
       <div class="mainReceipt" id="mainReceipt">
@@ -134,7 +131,7 @@
       <span style="font-size: 12px;">Transfer money only sends digital amount, real money on <br> physical transactions.</span>
       <br>
       <span style="font-size: 12px;">Please check all important details, this cannot be undone upon <br> confirmation.</span>
-      <button type="submit" form="sendMoneyForm" id="sendBtn" onclick="sendBtn()" disabled style="padding: 10px; background: #facc15; color: white; font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif; font-weight: 700; border-radius: 20px; border: none; outline: none; cursor: pointer;">Send Money</button>
+      <button type="submit" form="sendMoneyForm" id="sendBtn" disabled style="padding: 10px; background: #facc15; color: white; font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif; font-weight: 700; border-radius: 20px; border: none; outline: none; cursor: pointer;">Send Money</button>
       </div>
     </div>
 
@@ -262,8 +259,8 @@
   </path>
 </svg>
       <h1 style="color: #facc15;">Sent successfully</h1>
-      <span id="receiptName" style="font-size: 20px; font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif; color: white;"></span>
-      <span id="accNoReceipt" style="background: #facc15; padding: 5px 12px; margin: 10px; font-weight: 700; color: white; font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif; border-radius: 10px;"></span>
+      <span id="sentReceiptName" style="font-size: 20px; font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif; color: white;"></span>
+      <span id="sentAccNoReceipt" style="background: #facc15; padding: 5px 12px; margin: 10px; font-weight: 700; color: white; font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif; border-radius: 10px;"></span>
       
       <div class="progress-track">
         <div class="progress-bar-infinite"></div>
@@ -271,7 +268,7 @@
 
       <div style="display: flex; justify-content: space-between; width: 100%; margin: 20px 0 10px; font-size: 20px;">
         <span style="color: #facc15; font-size: 20px; font-weight: 900;">Amount sent</span>
-        <span id="AmntReceipt"></span>
+        <span id="sentAmntReceipt"></span>
       </div>
 
       <div style="display: flex; justify-content: space-between; width: 100%; gap: 16px; font-size: 18px; margin: 20px 0 10px;">

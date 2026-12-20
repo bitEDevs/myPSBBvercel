@@ -18,15 +18,12 @@ const JWT_ENDPOINT = `${API_URL}/api/check-session`;
     user = null;
   }
 
-  // Landing/login pages
   if (currentPage === "index.html" || currentPage === "loginPage.html") {
     if (!user || !user.token) return;
 
     try {
       const res = await fetch(JWT_ENDPOINT, {
-        headers: {
-          Authorization: `Bearer ${user.token}`,
-        },
+        headers: { Authorization: `Bearer ${user.token}` },
       });
 
       if (res.ok) {
@@ -40,11 +37,9 @@ const JWT_ENDPOINT = `${API_URL}/api/check-session`;
     } catch (err) {
       console.error("JWT check failed:", err);
     }
-
     return;
   }
 
-  // Protected pages
   if (!user || !user.token) {
     window.location.replace("/index.html");
     return;
@@ -52,9 +47,7 @@ const JWT_ENDPOINT = `${API_URL}/api/check-session`;
 
   try {
     const res = await fetch(JWT_ENDPOINT, {
-      headers: {
-        Authorization: `Bearer ${user.token}`,
-      },
+      headers: { Authorization: `Bearer ${user.token}` },
     });
 
     if (res.status === 401 || res.status === 403) {
@@ -78,10 +71,7 @@ const JWT_ENDPOINT = `${API_URL}/api/check-session`;
   const array = new Uint8Array(64);
   window.crypto.getRandomValues(array);
 
-  const longHex = Array.from(array, (b) =>
-    b.toString(16).padStart(2, "0")
-  ).join("");
-
+  const longHex = Array.from(array, (b) => b.toString(16).padStart(2, "0")).join("");
   const randomUuid = crypto.randomUUID().replace(/-/g, "");
   const extraToken = `${longHex}${randomUuid}`;
 
@@ -118,55 +108,19 @@ const JWT_ENDPOINT = `${API_URL}/api/check-session`;
     "receiveMoney": "receive",
     "receiveMoney.html": "receive",
     "receipt": "receipt",
-    "receipt.html": "receipt"
+    "receipt.html": "receipt",
   };
 
   let prefix = routeMap[page];
-
   if (!prefix && path.startsWith("/s/")) {
     prefix = path.split("/")[2];
   }
 
   if (prefix) {
-    const newUrl =
-      `/s/${prefix}/${extraToken}?sid=${randomUuid}&v=${Date.now().toString(36)}`;
-
+    const newUrl = `/s/${prefix}/${extraToken}?sid=${randomUuid}&v=${Date.now().toString(36)}`;
     window.history.replaceState(null, "", newUrl);
   }
 })();
-
-// ========================================
-// TOAST
-// ========================================
-
-// FIX: nasa loob ng #main ang #toastNotif sa HTML mo. Kapag nakatago ang #main
-// (nasa receipt screen), hindi nakikita ang mga toast at error. Inilipat sa <body>.
-const toastBox = document.getElementById("toastNotif");
-
-if (toastBox && toastBox.closest("#main")) {
-  document.body.appendChild(toastBox);
-}
-
-function showToast(mess) {
-  const container = document.getElementById("toastNotif");
-  if (!container) return;
-
-  const toastEff = document.createElement("div");
-  toastEff.className = "toastBox";
-
-  // Use textContent to avoid accidental HTML injection
-  toastEff.textContent = mess;
-
-  container.appendChild(toastEff);
-
-  setTimeout(() => {
-    toastEff.classList.add("outs");
-
-    setTimeout(() => {
-      toastEff.remove();
-    }, 600);
-  }, 2000);
-}
 
 // ========================================
 // SEND MONEY ELEMENTS
@@ -178,15 +132,21 @@ const recipientResult = document.getElementById("recipientResult");
 const messageInput = document.getElementById("transferMessage");
 const amountInput = document.getElementById("amountInput");
 
+// Confirm receipt (#mainReceipt)
 const receiptName = document.getElementById("receiptName");
 const accNoReceipt = document.getElementById("accNoReceipt");
 const BalReceipt = document.getElementById("BalReceipt");
 const AmntReceipt = document.getElementById("AmntReceipt");
-const MessReceipt = document.getElementById("MessReceipt"); // wala sa HTML mo ngayon; null-safe
+const MessReceipt = document.getElementById("MessReceipt");
 const TotalReceipt = document.getElementById("TotalReceipt");
+const receiptTitle = document.querySelector("#mainReceipt h1");
+
+// Final receipt (#sentReceipt) - unique IDs
+const sentReceiptName = document.getElementById("sentReceiptName");
+const sentAccNoReceipt = document.getElementById("sentAccNoReceipt");
+const sentAmntReceipt = document.getElementById("sentAmntReceipt");
 const dateTransac = document.getElementById("dateTransac");
 const sentRef = document.getElementById("sentRef");
-const receiptTitle = document.querySelector("#mainReceipt h1");
 
 const sendBtn = document.getElementById("sendBtn");
 const conBtn = document.getElementById("conBtn");
@@ -197,15 +157,13 @@ const availableBal = document.getElementById("availableBal");
 
 const MAX_MESSAGE_LENGTH = 100;
 
-// Ang lahat ng validation ay ginagawa ng JS. Kapag may required/min/step na hindi pumasa
-// habang nakatago ang form, tahimik na hinaharang ng browser ang submit.
 if (sendMoneyForm) sendMoneyForm.noValidate = true;
 
 // ========================================
 // STATE
 // ========================================
 
-let verifiedRecipient = null; // naka-mask na pangalan
+let verifiedRecipient = null;
 let verifiedAccountNo = null;
 
 let lookupTimer = null;
@@ -214,9 +172,9 @@ let lookupSeq = 0;
 let isSending = false;
 let proceeding = false;
 
-let confirmStep = false;      // true kapag nasa receipt (confirm) screen na
-let transferComplete = false; // true kapag tapos na ang padala
-let pending = null;           // detalye ng padala na kinumpirma sa receipt screen
+let confirmStep = false;
+let transferComplete = false;
+let pending = null;
 
 let currentBalance = null;
 let balanceLoaded = false;
@@ -229,21 +187,18 @@ let balanceError = null;
 
 function setRecipientResult(message, status = "") {
   if (!recipientResult) return;
-
   recipientResult.textContent = message;
   recipientResult.className = status;
 }
 
 function showTransactionResult(message, status = "") {
   if (!transactionResult) return;
-
   transactionResult.textContent = message;
   transactionResult.className = status;
 }
 
 function clearTransactionResult() {
   if (!transactionResult) return;
-
   transactionResult.textContent = "";
   transactionResult.className = "";
 }
@@ -252,12 +207,9 @@ function formatPeso(amount) {
   if (typeof PSBB === "undefined" || typeof PSBB.peso !== "function") {
     return "₱ " + Number(amount).toFixed(2);
   }
-
   return PSBB.peso(amount);
 }
 
-// Panlaban lang: ginagamit KUNG ang server ay buong username pa ang ibinalik
-// (ibig sabihin luma pa ang server sa Render). Ang server na ang dapat mag-mask.
 const MASK_CHAR = "•";
 
 function maskNameLocal(name) {
@@ -274,10 +226,6 @@ function maskNameLocal(name) {
     .join(" ");
 }
 
-// FIX: isang lugar na lang ang nagse-set ng estado ng DALAWANG button.
-// Dati, ang conBtn lang ang ina-update ng balance loader at ng setSending, kaya ang
-// sendBtn (nasa receipt screen) ay nanatiling disabled kapag natapos ang balance
-// pagkatapos ng pag-verify ng account.
 function syncButtons() {
   const ready =
     !!verifiedAccountNo && balanceLoaded && !balanceLoading && !isSending;
@@ -290,7 +238,7 @@ function syncButtons() {
   if (sendBtn) {
     if (transferComplete) {
       sendBtn.disabled = false;
-      sendBtn.textContent = "Done";
+      sendBtn.textContent = "View Receipt";
     } else {
       sendBtn.disabled = !ready;
       sendBtn.textContent = isSending
@@ -306,48 +254,55 @@ function setSending(sending) {
 }
 
 // ========================================
-// SCREENS (form <-> receipt)
+// SCREENS
 // ========================================
+
+const SCREEN_IDS = ["backBtn", "h1", "main", "mainReceipt", "sentReceipt"];
+
+function hideAll() {
+  SCREEN_IDS.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = "none";
+  });
+}
+
+function showOnly(id, display = "flex") {
+  hideAll();
+  const el = document.getElementById(id);
+  if (el) el.style.display = display;
+}
 
 function showFormScreen() {
   const restore = (id) => {
     const el = document.getElementById(id);
-    if (el) el.style.display = ""; // ibalik sa orihinal na display (hindi "flex")
+    if (el) el.style.display = "";
   };
-
   restore("backBtn");
   restore("h1");
   restore("main");
 
   const receipt = document.getElementById("mainReceipt");
   if (receipt) receipt.style.display = "none";
+
+  const sent = document.getElementById("sentReceipt");
+  if (sent) sent.style.display = "none";
 }
 
 function showReceiptScreen() {
-  const hideEl = (id) => {
-    const el = document.getElementById(id);
-    if (el) el.style.display = "none";
-  };
-
-  hideEl("backBtn");
-  hideEl("h1");
-  hideEl("main");
-
-  const receipt = document.getElementById("mainReceipt");
-  if (receipt) receipt.style.display = "flex";
+  showOnly("mainReceipt", "flex");
 }
 
-// Para sa "Back" sa receipt screen
+function finalReceipt() {
+  showOnly("sentReceipt", "flex");
+}
+
 function backToSend() {
   if (isSending) return;
 
   if (transferComplete) {
-    // Tapos na ang padala: simulan ulit ang bagong padala
     transferComplete = false;
-
     if (receiptTitle) receiptTitle.textContent = "Confirm Transfer";
     if (sendBtn) sendBtn.type = "submit";
-
     loadBalance();
   }
 
@@ -358,10 +313,16 @@ function backToSend() {
   syncButtons();
 }
 
+function goBack() {
+  window.location.href = "/dashboard.html";
+}
+
+function backToDash() {
+  window.location.href = "/dashboard.html";
+}
+
 function formatDateTime(iso) {
   let d = new Date(iso);
-
-  // Kung walang petsa o mali ang format na dumating, gamitin ang oras ngayon
   if (Number.isNaN(d.getTime())) d = new Date();
 
   return d.toLocaleString("en-PH", {
@@ -380,12 +341,18 @@ function fillReceipt(v) {
   if (TotalReceipt) TotalReceipt.textContent = formatPeso(v.amount);
 }
 
+function fillSentReceipt(v, result) {
+  if (sentReceiptName) sentReceiptName.textContent = v.masked;
+  if (sentAccNoReceipt) sentAccNoReceipt.textContent = v.accountNo;
+  if (sentAmntReceipt) sentAmntReceipt.textContent = formatPeso(v.amount);
+  if (dateTransac) dateTransac.textContent = formatDateTime(result?.createdAt);
+  if (sentRef) sentRef.textContent = result?.refNo || "N/A";
+}
+
 // ========================================
 // BALANCE
 // ========================================
 
-// Iisang request lang sa bawat oras; ang ibang tumawag habang naglo-load pa
-// ay hihintayin ang parehong request.
 let balancePromise = null;
 
 function loadBalance() {
@@ -394,7 +361,6 @@ function loadBalance() {
       balancePromise = null;
     });
   }
-
   return balancePromise;
 }
 
@@ -402,7 +368,6 @@ async function doLoadBalance() {
   balanceLoading = true;
   balanceLoaded = false;
   balanceError = null;
-
   syncButtons();
 
   if (availableBal) {
@@ -415,7 +380,6 @@ async function doLoadBalance() {
     }
 
     const response = await PSBB.getBalance();
-
     if (
       !response ||
       response.success !== true ||
@@ -426,7 +390,6 @@ async function doLoadBalance() {
     }
 
     const parsedBalance = Number(response.balance);
-
     if (!Number.isFinite(parsedBalance) || parsedBalance < 0) {
       throw new Error("Invalid wallet balance received from server.");
     }
@@ -435,12 +398,10 @@ async function doLoadBalance() {
     balanceLoaded = true;
 
     if (availableBal) {
-      availableBal.textContent =
-        "Available balance: " + formatPeso(currentBalance);
+      availableBal.textContent = "Available balance: " + formatPeso(currentBalance);
     }
 
     return true;
-
   } catch (err) {
     currentBalance = null;
     balanceLoaded = false;
@@ -451,25 +412,18 @@ async function doLoadBalance() {
     }
 
     console.error("Balance load failed:", err);
-
-    showTransactionResult(
-      "Unable to load wallet balance. " + balanceError,
-      "error"
-    );
-
+    showTransactionResult("Unable to load wallet balance. " + balanceError, "error");
     return false;
-
   } finally {
     balanceLoading = false;
     syncButtons();
   }
 }
 
-// Load balance when page starts
 loadBalance();
 
 // ========================================
-// OFFICIAL RECIPIENT VERIFICATION
+// RECIPIENT VERIFICATION
 // ========================================
 
 async function validateRecipientAccount(accountNo) {
@@ -485,110 +439,69 @@ async function validateRecipientAccount(accountNo) {
   }
 
   const result = await PSBB.verifyRecipientAccount(accountNo);
-
-  console.log("VERIFY RECIPIENT RESULT:", result);
-
   if (!result || result.success !== true) {
     throw new Error(result?.message || "Account number not found.");
   }
-
   if (result.exists !== true) {
     throw new Error("Account does not exist.");
   }
 
-  // Kung walang ibinalik na accountNo, gamitin ang tinype (na-verify na ng server)
   const returnedAccountNo = String(result.accountNo || accountNo);
-
   if (returnedAccountNo !== accountNo) {
     throw new Error("Account verification mismatch.");
   }
 
-  // Tanggapin ang `masked` (bagong server). Kung buong `username` pa ang
-  // dumating (luma pa ang server sa Render), i-mask ito rito para hindi lumabas ang buong pangalan.
   const masked =
-    result.masked ||
-    (result.username ? maskNameLocal(result.username) : "");
-
+    result.masked || (result.username ? maskNameLocal(result.username) : "");
   if (!masked) {
     throw new Error("Recipient name is unavailable.");
   }
 
-  return {
-    masked,
-    accountNo: returnedAccountNo
-  };
+  return { masked, accountNo: returnedAccountNo };
 }
-
-// ========================================
-// RECIPIENT INPUT VALIDATION
-// ========================================
 
 if (recipientInput) {
   recipientInput.addEventListener("input", () => {
     clearTimeout(lookupTimer);
-
     lookupSeq++;
 
     verifiedRecipient = null;
     verifiedAccountNo = null;
-
     syncButtons();
     clearTransactionResult();
 
     const accountNo = recipientInput.value.trim();
-
     if (!accountNo) {
       setRecipientResult("");
       return;
     }
-
     if (!/^\d+$/.test(accountNo)) {
-      setRecipientResult(
-        "Account number must contain digits only.",
-        "error"
-      );
+      setRecipientResult("Account number must contain digits only.", "error");
       return;
     }
-
     if (accountNo.length !== 10) {
-      setRecipientResult(
-        "Enter a valid 10-digit account number.",
-        "error"
-      );
+      setRecipientResult("Enter a valid 10-digit account number.", "error");
       return;
     }
 
-    setRecipientResult(
-      "Verifying account",
-      "checking"
-    );
+    setRecipientResult("Verifying account", "checking");
 
     lookupTimer = setTimeout(async () => {
       const currentSeq = lookupSeq;
-
       try {
         const recipient = await validateRecipientAccount(accountNo);
-
         if (currentSeq !== lookupSeq) return;
 
         verifiedRecipient = recipient.masked;
         verifiedAccountNo = recipient.accountNo;
-
-        setRecipientResult(
-          "Valid Account ",
-          "success"
-        );
-
+        setRecipientResult("Valid Account ", "success");
         syncButtons();
-
       } catch (error) {
         if (currentSeq !== lookupSeq) return;
 
         verifiedRecipient = null;
         verifiedAccountNo = null;
-
         syncButtons();
-
         setRecipientResult(error.message, "error");
       }
     }, 400);
@@ -596,10 +509,9 @@ if (recipientInput) {
 }
 
 // ========================================
-// FORM VALIDATION (ginagamit ng Continue at ng Send)
+// FORM VALIDATION & FLOW
 // ========================================
 
-// Ibabalik ang { error } o ang detalye ng padala
 function validateTransferForm() {
   if (!verifiedAccountNo) {
     return { error: "Please verify the recipient account first." };
@@ -609,12 +521,10 @@ function validateTransferForm() {
     verifiedRecipient = null;
     verifiedAccountNo = null;
     syncButtons();
-
     return { error: "Recipient account changed. Please verify again." };
   }
 
   const message = messageInput ? messageInput.value.trim() : "";
-
   if (message.length > MAX_MESSAGE_LENGTH) {
     return { error: `Message must be ${MAX_MESSAGE_LENGTH} characters or less.` };
   }
@@ -625,7 +535,6 @@ function validateTransferForm() {
   if (!amountText || !Number.isFinite(amount) || amount <= 0) {
     return { error: "Please enter a valid transfer amount." };
   }
-
   if (!/^\d+(\.\d{1,2})?$/.test(amountText)) {
     return { error: "Amount must not exceed 2 decimal places." };
   }
@@ -639,28 +548,19 @@ function validateTransferForm() {
   };
 }
 
-// ========================================
-// CONTINUE BUTTON: i-validate, punan ang receipt, ipakita ang receipt screen
-// (dito dapat napupunan ang receipt, hindi pagkatapos ng padala)
-// ========================================
-
 async function proceedBtn() {
   if (isSending || proceeding) return;
-
   proceeding = true;
 
   try {
     clearTransactionResult();
-
     const v = validateTransferForm();
-
     if (v.error) {
       showTransactionResult(v.error, "error");
       return;
     }
 
     const balanceOK = await loadBalance();
-
     if (!balanceOK || currentBalance === null) {
       showTransactionResult(
         "Cannot continue because your balance could not be loaded.",
@@ -683,50 +583,36 @@ async function proceedBtn() {
     fillReceipt(v);
     showReceiptScreen();
     syncButtons();
-
   } finally {
     proceeding = false;
   }
 }
 
-// ========================================
-// SEND BUTTON (submit ng form): dito talaga nagpapadala
-// ========================================
-
-// Bumalik sa form screen at ipakita ang error doon
 function failToForm(message) {
   confirmStep = false;
   pending = null;
-
   showFormScreen();
   showTransactionResult(message, "error");
-  showToast(message);
 }
 
 if (sendMoneyForm) {
   sendMoneyForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-
     if (isSending || transferComplete) return;
 
-    // Kapag Enter ang pinindot habang nasa form screen: dalhin sa receipt, HUWAG magpadala
     if (!confirmStep || !pending) {
       await proceedBtn();
       return;
     }
 
     const p = pending;
-
     clearTransactionResult();
     setSending(true);
 
-    // Kapag true na ito, naipadala na ang pera sa server. Anumang error pagkatapos nito
-    // ay problema na lang sa pag-display, at HINDI dapat magmukhang failed ang transfer.
     let transferDone = false;
 
     try {
       const balanceOK = await loadBalance();
-
       if (!balanceOK || currentBalance === null) {
         throw new Error("Cannot send money because your balance could not be loaded.");
       }
@@ -735,14 +621,7 @@ if (sendMoneyForm) {
         throw new Error("Insufficient balance. Available: " + formatPeso(currentBalance));
       }
 
-      const result = await PSBB.expressSend(
-        p.accountNo,
-        p.amountText,
-        p.message
-      );
-
-      console.log("EXPRESS SEND RESULT:", result);
-
+      const result = await PSBB.expressSend(p.accountNo, p.amountText, p.message);
       if (!result || result.success !== true) {
         throw new Error(result?.message || "Transfer failed.");
       }
@@ -755,53 +634,28 @@ if (sendMoneyForm) {
       verifiedRecipient = null;
       verifiedAccountNo = null;
 
-      // Ipakita na tagumpay
-      if (receiptTitle) receiptTitle.textContent = "Transfer Successful";
-      if (sendBtn) sendBtn.type = "button";
-
-      showToast(
-        "Sent " + formatPeso(p.amount) + ". Ref: " + (result.refNo || "N/A")
-      );
-
-      if (dateTransac) dateTransac.textContent = formatDateTime(result.createdAt);
-      if (sentRef) sentRef.textContent = result.refNo;
-
-      // I-refresh ang balance at ipakita ang bago sa receipt
+      fillSentReceipt(p, result);
       await loadBalance();
-      if (BalReceipt && currentBalance !== null) {
-        BalReceipt.textContent = formatPeso(currentBalance);
-      }
 
       setAmountWarning(false);
-
       if (amountInput) amountInput.value = "";
       if (messageInput) messageInput.value = "";
       if (recipientInput) recipientInput.value = "";
-
       setRecipientResult("");
 
+      finalReceipt();
     } catch (error) {
       if (transferDone) {
-        // Naipadala na ang pera; display error lang ito. Huwag i-retry ang padala.
         console.error("Post-transfer display error:", error);
-
-        showToast("Transfer successful. Check your Inbox for the receipt.");
+        fillSentReceipt(p, {});
+        finalReceipt();
       } else {
         console.error("Send Money Error:", error);
-
         failToForm(error.message || "Transaction failed. Please try again.");
       }
-
     } finally {
       setSending(false);
     }
-  });
-}
-
-// Pagkatapos ng successful na padala, ang "Done" button (dating Send Money) ay babalik sa dashboard
-if (sendBtn) {
-  sendBtn.addEventListener("click", () => {
-    if (transferComplete) finalReceipt();
   });
 }
 
@@ -811,20 +665,13 @@ if (sendBtn) {
 
 function setAmountWarning(tooMuch) {
   const availableEl = document.getElementById("availableBal");
-
-  if (amountInput) {
-    amountInput.classList.toggle("active", tooMuch);
-  }
-
-  if (availableEl) {
-    availableEl.style.display = tooMuch ? "none" : "";
-  }
+  if (amountInput) amountInput.classList.toggle("active", tooMuch);
+  if (availableEl) availableEl.style.display = tooMuch ? "none" : "";
 }
 
 if (amountInput) {
   amountInput.addEventListener("input", () => {
     const amount = Number(amountInput.value);
-
     const tooMuch =
       balanceLoaded &&
       currentBalance !== null &&
@@ -833,49 +680,10 @@ if (amountInput) {
       amount > currentBalance;
 
     setAmountWarning(tooMuch);
-
     if (tooMuch) {
       showTransactionResult("Insufficient balance.", "error");
     } else {
       clearTransactionResult();
     }
   });
-}
-
-// ========================================
-// NAVIGATION
-// ========================================
-
-function goBack() {
-  window.location.href = "/dashboard.html";
-}
-
-// ========================================
-// NAVIGATION / SENT RECEIPT
-// ========================================
-
-const SCREEN_IDS = [
-  "backBtn",
-  "h1",
-  "main",
-  "mainReceipt",
-  "sentReceipt"
-];
-
-function hideAll() {
-  SCREEN_IDS.forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) el.style.display = "none";
-  });
-}
-
-function showOnly(id, display = "flex") {
-  hideAll();
-
-  const el = document.getElementById(id);
-  if (el) el.style.display = display;
-}
-
-function finalReceipt() {
-  showOnly("sentReceipt", "flex");
 }
