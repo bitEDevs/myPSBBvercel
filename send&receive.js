@@ -270,7 +270,7 @@ function setSending(sending) {
 function sendMo() {
   document.getElementById('main').style.display = "none";
   document.getElementById('mainReceipt').style.display = "flex";
-  setLoader(false)
+  "success"
 }
 
 // ========================================
@@ -445,7 +445,7 @@ if (recipientInput && sendBtn) {
     }
 
     setRecipientResult(
-      "Checking registered account...",
+      "Verifying account",
       "checking"
     );
 
@@ -461,8 +461,7 @@ if (recipientInput && sendBtn) {
         verifiedAccountNo = recipient.accountNo;
 
         setRecipientResult(
-          "✓ Registered account verified\nRecipient: " +
-            recipient.masked,
+          "Valid Account ",
           "success"
         );
 
@@ -569,7 +568,7 @@ if (sendMoneyForm) {
     // Update receipt/confirmation elements if they exist
     if (receiptName) receiptName.textContent = verifiedRecipient;
     if (accNoReceipt) accNoReceipt.textContent = verifiedAccountNo;
-    if (AmntReceipt) AmntReceipt.textContent = formatPeso(amount);
+    if (AmntReceipt) AmntReceipt.textContent = `PHP ${formatPeso(amount)}`;
     if (MessReceipt) MessReceipt.textContent = message || "No message";
 
     if (!confirmTransfer) {
