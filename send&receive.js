@@ -268,8 +268,9 @@ function setSending(sending) {
 }
 
 function sendMo() {
-  document.getElementById('main').style.display = "none";
-  document.getElementById('mainReceipt').style.display = "flex";
+  document.getElementById('backBtn').style.display = "none";
+  document.getElementById('h1').style.display = "none";
+  document.getElementById('mainReceipt').style.display = "flex",
   "success"
 }
 
@@ -568,8 +569,8 @@ if (sendMoneyForm) {
     // Update receipt/confirmation elements if they exist
     if (receiptName) receiptName.textContent = verifiedRecipient;
     if (accNoReceipt) accNoReceipt.textContent = verifiedAccountNo;
-    if (AmntReceipt) AmntReceipt.textContent = `PHP ${formatPeso(amount)}`;
-    if (MessReceipt) MessReceipt.textContent = message || "No message";
+    if (AmntReceipt) AmntReceipt.textContent = `PHP ${amount}`;
+    if (MessReceipt) MessReceipt.textContent = "Personal Savings";
 
     if (!confirmTransfer) {
       showToast("Transaction cancelled.", "error");
