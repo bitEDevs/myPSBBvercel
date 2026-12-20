@@ -270,8 +270,8 @@ function setSending(sending) {
 function sendMo() {
   document.getElementById('backBtn').style.display = "none";
   document.getElementById('h1').style.display = "none";
-  document.getElementById('mainReceipt').style.display = "flex",
-  "success"
+  document.getElementById('main').style.display = "none";
+  document.getElementById('mainReceipt').style.display = "flex";
 }
 
 // ========================================
@@ -599,6 +599,8 @@ if (sendMoneyForm) {
         "Message: " + (message || "No message"),
         "success"
       );
+      
+      sendMo();
 
       // Refresh balance after transaction
       await loadBalance();
