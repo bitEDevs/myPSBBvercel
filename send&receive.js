@@ -638,7 +638,7 @@ if (sendMoneyForm) {
       if (MessReceipt) MessReceipt.textContent = "Personal Savings";
       if (TotalReceipt) TotalReceipt.textContent = `${formatPeso(amount)}`;
 
-      sendMo();
+      proceedBtn()
 
       // Refresh balance after transaction
       await loadBalance();
