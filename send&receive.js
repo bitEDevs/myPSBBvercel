@@ -271,25 +271,7 @@ function setSending(sending) {
 
 // FIX: null-safe. Dati, kapag may nawawalang element (backBtn, h1, main, mainReceipt),
 // nagka-TypeError DITO pagkatapos nang naipadala na ang pera, kaya mukhang failed ang transfer.
-function sendMo(data) {
-  // 1. Kunin ang elements dito mismo para siguradong hindi null
-  const setText = (id, value) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.textContent = value;
-    } else {
-      console.warn(`Missing HTML element with id="${id}"`);
-    }
-  };
-
-  setText("receiptName", data.recipient);
-  setText("accNoReceipt", data.accountNo);
-  setText("BalReceipt", data.balance);
-  setText("AmntReceipt", data.amountFormatted);
-  setText("MessReceipt", data.message);
-  setText("TotalReceipt", data.totalFormatted);
-
-  // 2. Itago ang form at ipakita ang #mainReceipt
+function sendMo() {
   const hideEl = (id) => {
     const el = document.getElementById(id);
     if (el) el.style.display = "none";
@@ -303,6 +285,19 @@ function sendMo(data) {
   if (receipt) receipt.style.display = "flex";
 }
 
+function backToSend() {
+  const showEl = (id) => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = "flex";
+  };
+
+  showEl("backBtn");
+  showEl("h1");
+  showEl("main");
+
+  const receipt = document.getElementById("mainReceipt");
+  if (receipt) receipt.style.display = "none";
+}
 
 // ========================================
 // BALANCE
@@ -630,21 +625,18 @@ if (sendMoneyForm) {
 
       transferDone = true;
 
+      // Update receipt/confirmation elements if they exist
+      if (receiptName) receiptName.textContent = verifiedRecipient;
+      if (accNoReceipt) accNoReceipt.textContent = verifiedAccountNo;
+      if (BalReceipt) BalReceipt.textContent = currentBalance;
+      if (AmntReceipt) AmntReceipt.textContent = `PHP ${amount}`;
+      if (MessReceipt) MessReceipt.textContent = "Personal Savings";
+      if (TotalReceipt) TotalReceipt.textContent = `${formatPeso(amount)}`;
 
-      const finalRecipient = verifiedRecipient;
-      const finalAccountNo = verifiedAccountNo;
-      const finalAmount = Number(result.amount ?? amount);
+      sendMo();
 
+      // Refresh balance after transaction
       await loadBalance();
-
-      sendMo({
-        recipient: finalRecipient,
-        accountNo: finalAccountNo,
-        balance: currentBalance !== null ? formatPeso(currentBalance) : "N/A",
-        amountFormatted: `PHP ${finalAmount.toFixed(2)}`,
-        message: message || "Personal Savings",
-        totalFormatted: formatPeso(finalAmount),
-      });
 
       setAmountWarning(false);
 
