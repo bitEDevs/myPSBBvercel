@@ -596,14 +596,6 @@ if (sendMoneyForm) {
       return;
     }
 
-    // Update receipt/confirmation elements if they exist
-      if (receiptName) receiptName.textContent = verifiedRecipient;
-      if (accNoReceipt) accNoReceipt.textContent = verifiedAccountNo;
-      if (BalReceipt) BalReceipt.textContent = currentBalance;
-      if (AmntReceipt) AmntReceipt.textContent = `PHP ${amount}.00`;
-      if (MessReceipt) MessReceipt.textContent = "Personal Savings";
-      if (TotalReceipt) TotalReceipt.textContent = `${formatPeso(amount)}.00`;
-
     if (amount > currentBalance) {
       showTransactionResult(
         "Insufficient balance. Available: " + formatPeso(currentBalance),
@@ -632,6 +624,16 @@ if (sendMoneyForm) {
       }
 
       transferDone = true;
+      
+      // Update receipt/confirmation elements if they exist
+      if (receiptName) receiptName.textContent = verifiedRecipient;
+      if (accNoReceipt) accNoReceipt.textContent = verifiedAccountNo;
+      if (BalReceipt) BalReceipt.textContent = currentBalance;
+      if (AmntReceipt) AmntReceipt.textContent = `PHP ${amount}.00`;
+      if (MessReceipt) MessReceipt.textContent = "Personal Savings";
+      if (TotalReceipt) TotalReceipt.textContent = `${formatPeso(amount)}.00`;
+
+      sendMo();
 
       // Refresh balance after transaction
       await loadBalance();
