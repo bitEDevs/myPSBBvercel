@@ -391,7 +391,7 @@ async function doLoadBalance() {
   syncButtons();
 
   if (availableBal) {
-    availableBal.textContent = "";
+    availableBal.textContent = currentBalance;
   }
 
   try {
