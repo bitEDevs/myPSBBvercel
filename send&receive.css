@@ -47,7 +47,7 @@ body {
   right: 0;
   flex-direction: column;
   gap: 10px;
-  animation: slideToLeft .5s;
+  animation: slideToLeft 0.5s;
 }
 
 .Input {
@@ -73,8 +73,8 @@ input::-webkit-inner-spin-button {
 }
 
 .InputAmnt.active {
-    border: solid red 2px;
-    color: red;
+  border: solid red 2px;
+  color: red;
 }
 
 input::-webkit-outer-spin-button,
@@ -109,13 +109,13 @@ input::-webkit-inner-spin-button {
   inset: 0;
   background: var(--pure-coal);
   color: var(--pure-pearl);
-  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
   font-size: 16px;
   width: max-content;
   height: max-content;
   font-weight: 600;
   padding: 20px;
-  animation: ins .8s ease;
+  animation: ins 0.8s ease;
 }
 
 @keyframes ins {
@@ -130,7 +130,7 @@ input::-webkit-inner-spin-button {
 }
 
 .outs {
-  animation: outs .7s ease;
+  animation: outs 0.7s ease;
 }
 
 @keyframes outs {
@@ -145,32 +145,32 @@ input::-webkit-inner-spin-button {
 }
 
 .progress-track {
-    width: 100%;          /* Pahaba base sa haba ng container */
-    max-width: 400px;     /* Pwede mong baguhin ang lapad */
-    height: 2px;          /* Kapal ng bar */
-    background-color: rgba(212, 175, 55, 0.2);
-    border-radius: 999px;
-    overflow: hidden;
-    position: relative;
-  }
+  width: 100%; /* Pahaba base sa haba ng container */
+  max-width: 400px; /* Pwede mong baguhin ang lapad */
+  height: 2px; /* Kapal ng bar */
+  background-color: rgba(212, 175, 55, 0.2);
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+}
 
-  .progress-bar-infinite {
-    width: 100%;
-    height: 100%;
-    background: #D4AF37;
-    border-radius: 999px;
-    position: absolute;
-    animation: slideBar 1.4s;
-  }
+.progress-bar-infinite {
+  width: 100%;
+  height: 100%;
+  background: #d4af37;
+  border-radius: 999px;
+  position: absolute;
+  animation: slideBar 1.4s;
+}
 
 .mainReceipt {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    margin: auto;
-    width: max-content;
-    align-items: center;
-    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin: auto;
+  width: max-content;
+  align-items: center;
+  font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
 }
 
 .mainReceipt {
@@ -178,6 +178,24 @@ input::-webkit-inner-spin-button {
   display: flex;
   inset: 0;
   top: 5px;
+  animation: slideToLeft 1s;
+  display: none;
+}
+
+.sentReceipt {
+  position: fixed;
+  left: 0;
+  right: 0;
+  inset: 0;
+  height: max-content;
+  display: flex;
+  flex-direction: column;
+  margin: auto;
+  width: max-content;
+  align-items: center;
+  background: #064e3b;
+  padding: 20px;
+  font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
   animation: slideToLeft 1s;
   display: none;
 }

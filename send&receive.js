@@ -184,6 +184,8 @@ const BalReceipt = document.getElementById("BalReceipt");
 const AmntReceipt = document.getElementById("AmntReceipt");
 const MessReceipt = document.getElementById("MessReceipt"); // wala sa HTML mo ngayon; null-safe
 const TotalReceipt = document.getElementById("TotalReceipt");
+const dateTransac = document.getElementById("dateTransac");
+const sentRef = document.getElementById("sentRef");
 const receiptTitle = document.querySelector("#mainReceipt h1");
 
 const sendBtn = document.getElementById("sendBtn");
@@ -356,6 +358,19 @@ function backToSend() {
   syncButtons();
 }
 
+function formatDateTime(iso) {
+  let d = new Date(iso);
+
+  // Kung walang petsa o mali ang format na dumating, gamitin ang oras ngayon
+  if (Number.isNaN(d.getTime())) d = new Date();
+
+  return d.toLocaleString("en-PH", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Manila",
+  });
+}
+
 function fillReceipt(v) {
   if (receiptName) receiptName.textContent = v.masked;
   if (accNoReceipt) accNoReceipt.textContent = v.accountNo;
@@ -391,7 +406,7 @@ async function doLoadBalance() {
   syncButtons();
 
   if (availableBal) {
-    availableBal.textContent = "Available balance: " + formatPeso(currentBalance);;
+    availableBal.textContent = "Available balance: " + formatPeso(currentBalance);
   }
 
   try {
@@ -748,6 +763,9 @@ if (sendMoneyForm) {
         "Sent " + formatPeso(p.amount) + ". Ref: " + (result.refNo || "N/A")
       );
 
+      if (dateTransac) dateTransac.textContent = formatDateTime(result.createdAt);
+      if (sentRef) sentRef.textContent = result.refNo;
+
       // I-refresh ang balance at ipakita ang bago sa receipt
       await loadBalance();
       if (BalReceipt && currentBalance !== null) {
@@ -783,7 +801,7 @@ if (sendMoneyForm) {
 // Pagkatapos ng successful na padala, ang "Done" button (dating Send Money) ay babalik sa dashboard
 if (sendBtn) {
   sendBtn.addEventListener("click", () => {
-    if (transferComplete) goBack();
+    if (transferComplete) finalReceipt();
   });
 }
 
@@ -830,4 +848,24 @@ if (amountInput) {
 
 function goBack() {
   window.location.href = "/dashboard.html";
+}
+
+// Ilista dito ang lahat ng screen/seksyon na kailangang maitago
+const SCREEN_IDS = ["backBtn", "h1", "main", "mainReceipt"];
+
+// Itago ang lahat
+function finalReceipt() {
+  SCREEN_IDS.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = "none";
+  });
+}
+
+// Itago ang lahat, tapos ipakita ang isa
+function showOnly(id, display = "") {
+  hideAll();
+
+  const el = document.getElementById(id);
+  if (el) el.style.display = display;
+  showOnly("sentReceipt", "flex")
 }

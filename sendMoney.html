@@ -134,8 +134,156 @@
       <span style="font-size: 12px;">Transfer money only sends digital amount, real money on <br> physical transactions.</span>
       <br>
       <span style="font-size: 12px;">Please check all important details, this cannot be undone upon <br> confirmation.</span>
-      <button type="submit" form="sendMoneyForm" id="sendBtn" disabled style="padding: 10px; background: #facc15; color: white; font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif; font-weight: 700; border-radius: 20px; border: none; outline: none; cursor: pointer;">Send Money</button>
+      <button type="submit" form="sendMoneyForm" id="sendBtn" onclick="sendBtn()" disabled style="padding: 10px; background: #facc15; color: white; font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif; font-weight: 700; border-radius: 20px; border: none; outline: none; cursor: pointer;">Send Money</button>
       </div>
+    </div>
+
+      <div class="sentReceipt" id="sentReceipt">
+        <div style=" position: absolute; display: flex; cursor: pointer; background: #facc15; padding: 10px 30px; color: white; font-weight: 900; border-radius: 10px; left: 10px;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <line x1="19" y1="12" x2="5" y2="12"></line>
+  <polyline points="12 19 5 12 12 5"></polyline>
+</svg><span onclick="backToDash()">Back</span>
+        </div>
+        <br>
+      <svg width="96" height="96" viewBox="0 0 96 96" fill="none" xmlns="http://w3.org">
+  <defs>
+    <!-- 3D Metallic Gold Body -->
+    <linearGradient id="ultraGold" x1="20" y1="16" x2="76" y2="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFBEB" />
+      <stop offset="28%" stop-color="#FDE047" />
+      <stop offset="68%" stop-color="#EAB308" />
+      <stop offset="100%" stop-color="#854D0E" />
+    </linearGradient>
+
+    <!-- Top Specular Glass Reflection -->
+    <linearGradient id="topGloss" x1="48" y1="18" x2="48" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.75" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Diagonal Shimmer Beam -->
+    <linearGradient id="shimmerSweep" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+      <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0" />
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.85" />
+      <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+      <animateTransform
+        attributeName="gradientTransform"
+        type="translate"
+        from="-1.2 -1.2"
+        to="1.2 1.2"
+        dur="2.4s"
+        repeatCount="indefinite"
+      />
+    </linearGradient>
+
+    <!-- Soft Ambient Drop Shadow -->
+    <filter id="ultraGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#EAB308" flood-opacity="0.45" />
+    </filter>
+
+    <!-- Clip Path for Shimmer -->
+    <clipPath id="badgeClip">
+      <circle cx="48" cy="48" r="28" />
+    </clipPath>
+  </defs>
+
+  <!-- Outer Expanding Ripple 1 -->
+  <circle cx="48" cy="48" r="28" stroke="#FDE047" stroke-width="1.5" opacity="0">
+    <animate attributeName="r" values="28; 42" dur="2s" repeatCount="indefinite" />
+    <animate attributeName="opacity" values="0.65; 0" dur="2s" repeatCount="indefinite" />
+  </circle>
+
+  <!-- Outer Expanding Ripple 2 (Delayed) -->
+  <circle cx="48" cy="48" r="28" stroke="#FACC15" stroke-width="1" opacity="0">
+    <animate attributeName="r" values="28; 42" dur="2s" begin="1s" repeatCount="indefinite" />
+    <animate attributeName="opacity" values="0.45; 0" dur="2s" begin="1s" repeatCount="indefinite" />
+  </circle>
+
+  <!-- Subtle Frosted Halo Ring -->
+  <circle cx="48" cy="48" r="33" fill="#FACC15" fill-opacity="0.1" stroke="#FDE08D" stroke-opacity="0.3" stroke-width="1" />
+
+  <!-- Main 3D Gold Coin Badge -->
+  <circle cx="48" cy="48" r="28" fill="url(#ultraGold)" filter="url(#ultraGlow)" />
+
+  <!-- Inner Bevel Border -->
+  <circle cx="48" cy="48" r="26.5" stroke="#FFFBEB" stroke-opacity="0.6" stroke-width="1.2" />
+
+  <!-- Top Curved Glass Gloss -->
+  <ellipse cx="48" cy="33" rx="19" ry="11" fill="url(#topGloss)" />
+
+  <!-- Moving Light Sweep Shimmer -->
+  <g clip-path="url(#badgeClip)">
+    <rect x="20" y="20" width="56" height="56" fill="url(#shimmerSweep)" />
+  </g>
+
+  <!-- Floating Luxury Sparkles -->
+  <g fill="#FEF08A">
+    <!-- 4-Point Star Top Right -->
+    <path d="M77 15L78.6 19.4L83 21L78.6 22.6L77 27L75.4 22.6L71 21L75.4 19.4L77 15Z">
+      <animate attributeName="opacity" values="0.2; 1; 0.2" dur="1.8s" repeatCount="indefinite" />
+    </path>
+    <!-- 4-Point Star Bottom Left -->
+    <path d="M18 68L19.1 70.9L22 72L19.1 73.1L18 76L16.9 73.1L14 72L16.9 70.9L18 68Z">
+      <animate attributeName="opacity" values="0.2; 1; 0.2" dur="1.8s" begin="0.9s" repeatCount="indefinite" />
+    </path>
+    <!-- Accent Dots -->
+    <circle cx="21" cy="22" r="2">
+      <animate attributeName="opacity" values="0.3; 0.9; 0.3" dur="2.2s" repeatCount="indefinite" />
+    </circle>
+    <circle cx="75" cy="73" r="1.8">
+      <animate attributeName="opacity" values="0.3; 0.9; 0.3" dur="2.2s" begin="1.1s" repeatCount="indefinite" />
+    </circle>
+  </g>
+
+  <!-- Deep Contrast Checkmark Shadow -->
+  <path
+    d="M36 48.8L44.2 57L61 40.2"
+    stroke="#713F12"
+    stroke-opacity="0.35"
+    stroke-width="5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Crisp Animated Checkmark -->
+  <path
+    d="M36 47.8L44.2 56L61 39.2"
+    stroke="#181204"
+    stroke-width="4.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-dasharray="42"
+    stroke-dashoffset="42"
+  >
+    <animate attributeName="stroke-dashoffset" from="42" to="0" dur="0.45s" begin="0.1s" fill="freeze" />
+  </path>
+</svg>
+      <h1 style="color: #facc15;">Sent successfully</h1>
+      <span id="receiptName" style="font-size: 20px; font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif; color: white;"></span>
+      <span id="accNoReceipt" style="background: #facc15; padding: 5px 12px; margin: 10px; font-weight: 700; color: white; font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif; border-radius: 10px;"></span>
+      
+      <div class="progress-track">
+        <div class="progress-bar-infinite"></div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; width: 100%; margin: 20px 0 10px; font-size: 20px;">
+        <span style="color: #facc15; font-size: 20px; font-weight: 900;">Amount sent</span>
+        <span id="AmntReceipt"></span>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; width: 100%; gap: 16px; font-size: 18px; margin: 20px 0 10px;">
+        <span style="color: #facc15;">Reference Id</span>
+        <span style="text-align: right; word-break: break-word;" id="sentRef"></span>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; width: 100%; gap: 16px; font-size: 18px; margin: 20px 0 10px;">
+        <span style="color: #facc15;">Transaction Date</span>
+        <span style="text-align: right; word-break: break-word;" id="dateTransac"></span>
+      </div>
+      <span style="font-style: italic; font-weight: 700; text-align: center; color: white;">Please keep this transaction slip as a proof of <br>transaction.</span>
     </div>
  
     <script src="/noft-Api.js"></script>
