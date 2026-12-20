@@ -267,20 +267,42 @@ function setSending(sending) {
     : "Send Money";
 }
 
+// FIX: null-safe. Dati, kapag may nawawalang element (backBtn, h1, main, mainReceipt),
+// nagka-TypeError DITO pagkatapos nang naipadala na ang pera, kaya mukhang failed ang transfer.
 function sendMo() {
-  document.getElementById('backBtn').style.display = "none";
-  document.getElementById('h1').style.display = "none";
-  document.getElementById('main').style.display = "none";
-  document.getElementById('mainReceipt').style.display = "flex";
+  const hideEl = (id) => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = "none";
+  };
+
+  hideEl("backBtn");
+  hideEl("h1");
+  hideEl("main");
+
+  const receipt = document.getElementById("mainReceipt");
+  if (receipt) receipt.style.display = "flex";
 }
 
 // ========================================
 // BALANCE
 // ========================================
 
-async function loadBalance() {
-  if (balanceLoading) return false;
+// FIX: iisang request lang sa bawat oras, at ang ibang tumawag habang naglo-load pa
+// ay hihintayin ang parehong request. Dati, kapag pinindot ang Send habang naglo-load pa,
+// nagre-return ito ng false at lumalabas ang "balance could not be loaded".
+let balancePromise = null;
 
+function loadBalance() {
+  if (!balancePromise) {
+    balancePromise = doLoadBalance().finally(() => {
+      balancePromise = null;
+    });
+  }
+
+  return balancePromise;
+}
+
+async function doLoadBalance() {
   balanceLoading = true;
   balanceLoaded = false;
   balanceError = null;
@@ -390,7 +412,7 @@ async function validateRecipientAccount(accountNo) {
     throw new Error("Account verification mismatch.");
   }
 
-  // FIX: tanggapin ang `masked` (bagong server). Kung buong `username` pa ang
+  // Tanggapin ang `masked` (bagong server). Kung buong `username` pa ang
   // dumating (luma pa ang server sa Render), i-mask ito rito para hindi lumabas ang buong pangalan.
   const masked =
     result.masked ||
@@ -568,6 +590,10 @@ if (sendMoneyForm) {
 
     setSending(true);
 
+    // Kapag true na ito, naipadala na ang pera sa server. Anumang error pagkatapos nito
+    // ay problema na lang sa pag-display, at HINDI dapat magmukhang failed ang transfer.
+    let transferDone = false;
+
     try {
       const result = await PSBB.expressSend(
         verifiedAccountNo,
@@ -575,15 +601,19 @@ if (sendMoneyForm) {
         message
       );
 
+      console.log("EXPRESS SEND RESULT:", result);
+
       if (!result || result.success !== true) {
         throw new Error(result?.message || "Transfer failed.");
       }
 
+      transferDone = true;
+
       // Update receipt/confirmation elements if they exist
-    if (receiptName) receiptName.textContent = verifiedRecipient;
-    if (accNoReceipt) accNoReceipt.textContent = verifiedAccountNo;
-    if (AmntReceipt) AmntReceipt.textContent = `PHP ${amount}`;
-    if (MessReceipt) MessReceipt.textContent = "Personal Savings";
+      if (receiptName) receiptName.textContent = verifiedRecipient;
+      if (accNoReceipt) accNoReceipt.textContent = verifiedAccountNo;
+      if (AmntReceipt) AmntReceipt.textContent = `PHP ${amount}`;
+      if (MessReceipt) MessReceipt.textContent = "Personal Savings";
 
       sendMo();
 
@@ -603,12 +633,22 @@ if (sendMoneyForm) {
       setRecipientResult("");
 
     } catch (error) {
-      console.error("Send Money Error:", error);
+      if (transferDone) {
+        // Naipadala na ang pera; display error lang ito. Huwag i-retry ang padala.
+        console.error("Post-transfer display error:", error);
 
-      showTransactionResult(
-        error.message || "Transaction failed. Please try again.",
-        "error"
-      );
+        showToast("Transfer successful. Check your Inbox for the receipt.");
+      } else {
+        console.error("Send Money Error:", error);
+
+        showTransactionResult(
+          error.message || "Transaction failed. Please try again.",
+          "error"
+        );
+
+        // Kung nakatago ang #transactionResult sa disenyo mo, makikita pa rin ang error
+        showToast(error.message || "Transaction failed. Please try again.");
+      }
 
     } finally {
       isSending = false;
