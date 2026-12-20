@@ -566,17 +566,6 @@ if (sendMoneyForm) {
       return;
     }
 
-    // Update receipt/confirmation elements if they exist
-    if (receiptName) receiptName.textContent = verifiedRecipient;
-    if (accNoReceipt) accNoReceipt.textContent = verifiedAccountNo;
-    if (AmntReceipt) AmntReceipt.textContent = `PHP ${amount}`;
-    if (MessReceipt) MessReceipt.textContent = "Personal Savings";
-
-    if (!confirmTransfer) {
-      showToast("Transaction cancelled.", "error");
-      return;
-    }
-
     setSending(true);
 
     try {
@@ -590,16 +579,12 @@ if (sendMoneyForm) {
         throw new Error(result?.message || "Transfer failed.");
       }
 
-      showTransactionResult(
-        "Transfer Successful!\n\n" +
-        "Recipient: " + verifiedRecipient + "\n" +
-        "Account Number: " + verifiedAccountNo + "\n" +
-        "Amount: " + formatPeso(result.amount ?? amount) + "\n" +
-        "Reference Number: " + (result.refNo || "N/A") + "\n" +
-        "Message: " + (message || "No message"),
-        "success"
-      );
-      
+      // Update receipt/confirmation elements if they exist
+    if (receiptName) receiptName.textContent = verifiedRecipient;
+    if (accNoReceipt) accNoReceipt.textContent = verifiedAccountNo;
+    if (AmntReceipt) AmntReceipt.textContent = `PHP ${amount}`;
+    if (MessReceipt) MessReceipt.textContent = "Personal Savings";
+
       sendMo();
 
       // Refresh balance after transaction
