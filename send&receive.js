@@ -628,10 +628,8 @@ if (sendMoneyForm) {
       // Update receipt/confirmation elements if they exist
       if (receiptName) receiptName.textContent = verifiedRecipient;
       if (accNoReceipt) accNoReceipt.textContent = verifiedAccountNo;
-      if (BalReceipt) BalReceipt.textContent = currentBalance;
       if (AmntReceipt) AmntReceipt.textContent = `PHP ${amount}.00`;
       if (MessReceipt) MessReceipt.textContent = "Personal Savings";
-      if (TotalReceipt) TotalReceipt.textContent = `${formatPeso(amount)}.00`;
 
       sendMo();
 
