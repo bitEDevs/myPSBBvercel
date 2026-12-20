@@ -850,22 +850,32 @@ function goBack() {
   window.location.href = "/dashboard.html";
 }
 
-// Ilista dito ang lahat ng screen/seksyon na kailangang maitago
-const SCREEN_IDS = ["backBtn", "h1", "main", "mainReceipt"];
+// ========================================
+// NAVIGATION / SENT RECEIPT
+// ========================================
 
-// Itago ang lahat
-function finalReceipt() {
+const SCREEN_IDS = [
+  "backBtn",
+  "h1",
+  "main",
+  "mainReceipt",
+  "sentReceipt"
+];
+
+function hideAll() {
   SCREEN_IDS.forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.style.display = "none";
   });
 }
 
-// Itago ang lahat, tapos ipakita ang isa
-function showOnly(id, display = "") {
+function showOnly(id, display = "flex") {
   hideAll();
 
   const el = document.getElementById(id);
   if (el) el.style.display = display;
-  showOnly("sentReceipt", "flex")
+}
+
+function finalReceipt() {
+  showOnly("sentReceipt", "flex");
 }
