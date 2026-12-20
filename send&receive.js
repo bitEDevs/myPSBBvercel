@@ -172,8 +172,10 @@ const amountInput = document.getElementById("amountInput");
 
 const receiptName = document.getElementById("receiptName");
 const accNoReceipt = document.getElementById("accNoReceipt");
+const BalReceipt = document.getElementById("BalReceipt");
 const AmntReceipt = document.getElementById("AmntReceipt");
 const MessReceipt = document.getElementById("MessReceipt");
+const TotalReceipt = document.getElementById("TotalReceipt");
 
 const sendBtn = document.getElementById("sendBtn");
 const sendMoneyForm = document.getElementById("sendMoneyForm");
@@ -281,6 +283,20 @@ function sendMo() {
 
   const receipt = document.getElementById("mainReceipt");
   if (receipt) receipt.style.display = "flex";
+}
+
+function backToSend() {
+  const showEl = (id) => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = "flex";
+  };
+
+  showEl("backBtn");
+  showEl("h1");
+  showEl("main");
+
+  const receipt = document.getElementById("mainReceipt");
+  if (receipt) receipt.style.display = "none";
 }
 
 // ========================================
@@ -608,12 +624,14 @@ if (sendMoneyForm) {
       }
 
       transferDone = true;
-
+      
       // Update receipt/confirmation elements if they exist
       if (receiptName) receiptName.textContent = verifiedRecipient;
       if (accNoReceipt) accNoReceipt.textContent = verifiedAccountNo;
-      if (AmntReceipt) AmntReceipt.textContent = `PHP ${amount}`;
+      if (BalReceipt) BalReceipt.textContent = currentBalance;
+      if (AmntReceipt) AmntReceipt.textContent = `PHP ${amount}.00`;
       if (MessReceipt) MessReceipt.textContent = "Personal Savings";
+      if (TotalReceipt) TotalReceipt.textContent = `${formatPeso(amount)}.00`;
 
       // Refresh balance after transaction
       await loadBalance();

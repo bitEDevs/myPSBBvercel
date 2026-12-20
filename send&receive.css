@@ -39,10 +39,15 @@ body {
 }
 
 .detailsSection {
-  position: relative;
+  position: fixed;
   display: flex;
+  margin: auto;
+  width: max-content;
+  left: 0;
+  right: 0;
   flex-direction: column;
   gap: 10px;
+  animation: slideToLeft .5s;
 }
 
 .Input {
@@ -141,7 +146,7 @@ input::-webkit-inner-spin-button {
 
 .progress-track {
     width: 100%;          /* Pahaba base sa haba ng container */
-    max-width: 300px;     /* Pwede mong baguhin ang lapad */
+    max-width: 400px;     /* Pwede mong baguhin ang lapad */
     height: 2px;          /* Kapal ng bar */
     background-color: rgba(212, 175, 55, 0.2);
     border-radius: 999px;
@@ -172,7 +177,7 @@ input::-webkit-inner-spin-button {
   position: fixed;
   display: flex;
   inset: 0;
-  top: 100px;
+  top: 5px;
   animation: slideToLeft 1s;
   display: none;
 }
