@@ -1,0 +1,256 @@
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Full-screen camera */
+#reader {
+  position: fixed !important;
+  inset: 0;
+  width: 100% !important;
+  height: 100%;
+  max-width: none !important;
+  margin: 0 !important;
+  border: 0 !important;
+  overflow: hidden;
+  background: #000;
+  z-index: 0;
+}
+
+#reader video {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: auto !important;
+  height: auto !important;
+  min-width: 100%;
+  min-height: 100%;
+  max-width: none !important;
+}
+
+/* Scan frame na parang GCash */
+#reader::after {
+  content: "";
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  width: min(70vw, 300px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 3px solid #fff;
+  border-radius: 16px;
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+/* Mga control sa ibabaw ng camera */
+#backBtn,
+#statuss,
+#result {
+  position: fixed;
+  z-index: 2;
+}
+
+#backBtn {
+  top: calc(16px + env(safe-area-inset-top));
+  left: 16px;
+}
+
+#statuss {
+  left: 16px;
+  right: 16px;
+  top: 66vh;
+  margin: 0;
+  text-align: center;
+  color: gold;
+  font:
+    italic 700 16px "Gill Sans",
+    "Gill Sans MT",
+    Calibri,
+    sans-serif;
+}
+
+#result {
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  max-height: 70dvh;
+  overflow-y: auto;
+  padding: 16px;
+  border-radius: 16px;
+  background: #1e3a8a;
+  border: 1px solid rgba(30, 58, 138, 0.6);
+  font-weight: 700;
+  font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
+  color: #ffff;
+  animation: ins 0.5s ease;
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+
+#result[hidden] {
+  display: none;
+}
+
+#GenBtns[hidden] {
+  display: none;
+}
+
+.actions {
+  position: relative;
+  z-index: 1;
+  top: 70vh;
+  left: 0;
+  right: 0;
+  width: max-content;
+  margin: auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  padding: 10px;
+  background: rgba(30, 58, 138, 0.35);
+  backdrop-filter: blur(100px);
+  border: 1px solid rgba(30, 58, 138, 0.6);
+  border-radius: 10px;
+  color: #fff;
+}
+
+.header {
+  position: fixed;
+  left: 0;
+  right: 0;
+  width: max-content;
+  margin: auto;
+  padding-top: 45px;
+  text-align: center;
+  color: gold;
+  font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
+  z-index: 99;
+}
+
+#toastNotif {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  bottom: 30px;
+  top: 20%;
+  left: 16px;
+  right: 16px;
+  z-index: 100;
+  text-align: center;
+  pointer-events: none;
+}
+
+.toastBox {
+  display: inline-block;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #222;
+  color: #fff;
+  animation: ins 0.8s ease;
+}
+
+@keyframes ins {
+  from {
+    opacity: 0;
+    transform: translateY(50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+}
+
+.outs {
+  animation: outs 0.7s ease;
+}
+
+@keyframes outs {
+  from {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}
+
+#result.off {
+  opacity: 0;
+  transform: translateY(20px);
+  pointer-events: none;
+}
+
+.GenBtns.offs {
+  opacity: 0;
+  transform: translateY(20px);
+  pointer-events: none;
+}
+
+#closeBtn {
+  background: none;
+  outline: none;
+  border: none;
+  cursor: pointer;
+}
+
+#againBtn {
+  padding: 10px;
+  font-weight: 700;
+  border-radius: 20px;
+  outline: none;
+  border: none;
+}
+
+#backBtn {
+  background: none;
+  outline: none;
+  border: none;
+}
+
+.GenOp {
+  position: fixed;
+  z-index: 999;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  margin: auto;
+  left: 0;
+  right: 0;
+  inset: 0;
+  height: max-content;
+  background: #1e3a8a;
+  padding: 20px;
+  animation: ins 0.5s ease;
+  font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
+  font-weight: 700;
+  border-radius: 20px;
+  display: none;
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+
+.Genbtn {
+  position: relative;
+  font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
+  font-weight: 900;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+}
+
+.GenBtns {
+    background: none;
+    outline: none;
+    border: none;
+}

@@ -29,6 +29,10 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+::selection {
+  color: var(--emerald-wealth);
+}
+
 :root {
   /* Blues - Para sa Trust at Stability */
   --ocean-trust: #1d4ed8; /* Blue */
@@ -50,31 +54,35 @@
 
 body {
   margin: 0;
+  min-height: 100vh;
+  background-color: #060913; /* Ultra-deep obsidian navy */
+  background-image: 
+    /* 1. Subtle modern tech dot-matrix pattern */
+    radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    
+    /* 2. Top-left Emerald & Teal Aurora wave */
+    radial-gradient(ellipse 70% 50% at 10% 0%, rgba(16, 185, 129, 0.28), transparent 65%),
+    
+    /* 3. Top-right Royal Blue depth */
+    radial-gradient(ellipse 65% 45% at 90% 5%, rgba(37, 99, 235, 0.30), transparent 65%),
+    
+    /* 4. Center-top Warm Gold luxury highlight (sa likod ng Balance Card) */
+    radial-gradient(circle at 50% 18%, rgba(234, 179, 8, 0.18), transparent 45%);
+    
+  background-size: 
+    24px 24px, /* Laki ng spacing ng dots */
+    100% 100%, 
+    100% 100%, 
+    100% 100%;
+  background-attachment: fixed;
 }
 
 .balBody {
   background-color: var(--midnight-vault);
-  background-image:
-    radial-gradient(
-      circle at 15% 20%,
-      rgba(29, 78, 216, 0.55) 0%,
-      transparent 45%
-    ),
-    /* Ocean Blue glow */
-    radial-gradient(
-        circle at 85% 30%,
-        rgba(21, 128, 61, 0.5) 0%,
-        transparent 50%
-      ),
-    /* Emerald Green glow */
-    radial-gradient(
-        circle at 75% 85%,
-        rgba(212, 175, 55, 0.35) 0%,
-        transparent 45%
-      ); /* Gold Yellow glow */
   padding: 20px;
   border-radius: 20px;
   margin: 10px;
+  user-select: none;
 }
 
 .balCard {
@@ -138,22 +146,33 @@ body {
 }
 
 .btnDep, .btnWith {
-  display: flex;
   position: relative;
-  height: 8vh;
-  width: 40vw;
-  align-items: center;
+  display: flex;
+  flex-direction: column;
   justify-content: center;
-  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
-  font-weight: 700;
-  font-size: 16px;
-  gap: 5px;
-  cursor: pointer;
-  background: var(--ocean-trust);
+  align-items: center;
   color: var(--royal-bullion);
+  background: #212121;
+  backdrop-filter: blur(100px);
   outline: none;
-  border: solid 2px var(--sunlit-coin);
-  border-radius: 50px;
+  border: none;
+  font-weight: 800;
+  width: 80px;
+  font-size: 10px;
+  height: 80px;
+  border-radius: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.btnDep:hover {
+  background: #212121;
+  opacity: .5;
+}
+
+.btnWith:hover {
+  background: #212121;
+  opacity: .5;
 }
 
 .setBtn {
@@ -167,7 +186,9 @@ body {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 10px;
-  background: var(--pure-pearl);
+   background: rgba(10, 15, 29, 0.78);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border-top: var(--pure-coal) solid 1px;
 }
 
@@ -183,8 +204,9 @@ body {
   outline: none;
   cursor: pointer;
   font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
-  font-weight: 500;
+  font-weight: 700;
   z-index: 999;
+  color: white;
 }
 
 .settingDash {
@@ -237,19 +259,20 @@ body {
   display: flex;
   margin: auto;
   width: max-content;
-  gap: 15px;
+  gap: 10px;
 }
 
 .filterBtn {
-  background: cyan;
+  background: #0f172a;
   padding: 10px;
   outline: none;
   border: solid 2px var(--ocean-trust);
-  border-radius: 50px;
+  border-radius: 10px;
   font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
   font-weight: 900;
-  color: var(--pure-coal);
+  color: var(--pure-pearl);
   cursor: pointer;
+  font-size: 12px;
   margin-top: 10px;
   z-index: 999;
 }
@@ -264,15 +287,15 @@ body {
 }
 
 .actBtn {
-  background: cyan;
+  background: #0f172a;
   outline: none;
   border: solid 2px var(--ocean-trust);
-  border-radius: 50px;
+  border-radius: 10px;
   padding: 10px;
   font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
-  color: var(--royal-bullion);
+  color: var(--pure-pearl);
   font-weight: 900;
-  font-size: 16px;
+  font-size: 12px;
   cursor: pointer;
   z-index: 999;
 }
@@ -633,6 +656,7 @@ body {
   cursor: pointer;
   transition: 0.2s ease;
   margin-left: 10px;
+  margin-top: 20px;
 }
 
 .delete-notification-btn:hover {
@@ -644,3 +668,173 @@ body {
 .delete-notification-btn:active {
   transform: scale(0.96);
 }
+
+[data-require-verified][inert] {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: #6b7280;
+}
+.status-badge.unverified    { background: #dc2626; }
+.status-badge.semi_verified { background: #d97706; }
+.status-badge.verified      { background: #16a34a; }
+
+.mainDetails {
+  position: relative;
+}
+
+.avatar-wrapper {
+  position: relative;
+  display: flex;
+  width: 80px;
+  height: 80px;
+  left: 50px;
+  top: 50px;
+}
+
+.avatar-img {
+  border-radius: 100%;
+}
+
+.upload-badge {
+  position: absolute;
+  background: gold;
+  display: flex;
+  bottom: 0;
+  right: 0;
+  padding: 3px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.primaryDetails {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  left: 150px;
+  top: 50px;
+  color: white;
+  font-weight: 900;
+}
+
+.profile-card {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: left;
+  align-items: left;
+  margin: 0;
+}
+
+
+#emailDialog { 
+  position: relative;
+  background: #172554;
+  border: var(--sunlit-coin) 1px solid;
+  border-radius: 10px;
+  animation: pop .5s;
+ }            /* buong popup */
+
+#emailDialog.outs { 
+  animation: offs .5s forwards;
+ }            /* buong popup */
+
+ @keyframes offs {
+  to {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+ }
+
+ @keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+ }
+
+#emailDialog::backdrop { 
+  background: black;
+  opacity: .8;
+ }
+   /* madilim na likod */
+#emailDialog .email-box { 
+  display: flex;
+  flex-direction: column;
+  height: 45vh;
+  width: 300px;
+  gap: 10px;
+  display: flex;
+ } /* lalagyan sa loob */
+#emailDialog strong { 
+  color: white;
+  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  text-align: center;
+  margin-bottom: 20px;
+
+ }     /* title */
+#emailDialog input { 
+  position: relative;
+  flex-direction: column;
+  padding: 10px;
+  border-radius: 15px;
+  outline: none;
+  border: none;
+ }      /* email, OTP, PIN */
+#emailDialog button { 
+  padding: 10px;
+  border-radius: 15px;
+  outline: none;
+  border: none;
+  cursor: pointer;
+  font-weight: 700;
+  background: var(--sunlit-coin);
+  color: white;
+ }     /* lahat ng button */
+#linkMsg { 
+  position: relative;
+  color: white;
+  font-weight: 700;
+  text-align: center;
+ }                /* message o error */
+
+ .setBtns {
+  display: flex;
+  position: relative;
+ }
+
+ .set-btn {
+  padding: 20px;
+  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  color: var(--royal-bullion);
+  font-weight: 800;
+  display: flex;
+  gap: 10px;
+  font-size: 20px;
+  justify-content: left;
+  align-items: center;
+  cursor: pointer;
+  width: 100vw;
+  background: none;
+  outline: none;
+  border: none;
+ }
+
+ .set-btn:hover {
+   background: rgba(59, 130, 246, 0.08);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+ }

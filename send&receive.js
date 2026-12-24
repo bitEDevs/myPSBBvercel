@@ -122,6 +122,20 @@ const JWT_ENDPOINT = `${API_URL}/api/check-session`;
   }
 })();
 
+function $(id) {
+  return document.getElementById(id);
+}
+
+function setLoader(visible) {
+  const loader = $("loader");
+  if (loader) loader.style.display = visible ? "flex" : "none";
+}
+
+// 1. LOADER
+window.addEventListener("load", function () {
+  setLoader(false);
+});
+
 // ========================================
 // SEND MONEY ELEMENTS
 // ========================================
@@ -131,6 +145,7 @@ const recipientResult = document.getElementById("recipientResult");
 
 const messageInput = document.getElementById("transferMessage");
 const amountInput = document.getElementById("amountInput");
+const amountLayout = document.getElementById("amntLayout");
 
 // Confirm receipt (#mainReceipt)
 const receiptName = document.getElementById("receiptName");
@@ -154,6 +169,8 @@ const sendMoneyForm = document.getElementById("sendMoneyForm");
 
 const transactionResult = document.getElementById("transactionResult");
 const availableBal = document.getElementById("availableBal");
+
+const Amnt_Mess = document.getElementById('amont-messDiv');
 
 const MAX_MESSAGE_LENGTH = 100;
 
@@ -201,6 +218,12 @@ function clearTransactionResult() {
   if (!transactionResult) return;
   transactionResult.textContent = "";
   transactionResult.className = "";
+}
+
+function clearRecipientResult() {
+  if (!recipientResult) return;
+  recipientResult.textContent = "";
+  recipientResult.className = "";
 }
 
 function formatPeso(amount) {
@@ -412,7 +435,7 @@ async function doLoadBalance() {
     }
 
     console.error("Balance load failed:", err);
-    showTransactionResult("Unable to load wallet balance. " + balanceError, "error");
+    showToast("Unable to load wallet balance. " + balanceError, "error");
     return false;
   } finally {
     balanceLoading = false;
@@ -428,7 +451,7 @@ loadBalance();
 
 async function validateRecipientAccount(accountNo) {
   if (!/^\d{10}$/.test(accountNo)) {
-    throw new Error("Enter a valid 10-digit account number.");
+    throw new Error("");
   }
 
   if (
@@ -440,21 +463,30 @@ async function validateRecipientAccount(accountNo) {
 
   const result = await PSBB.verifyRecipientAccount(accountNo);
   if (!result || result.success !== true) {
-    throw new Error(result?.message || "Account number not found.");
+    throw new Error("");
+    clearRecipientResult();
+    setLoader(false);
   }
   if (result.exists !== true) {
     throw new Error("Account does not exist.");
+    setLoader(false);
   }
 
   const returnedAccountNo = String(result.accountNo || accountNo);
   if (returnedAccountNo !== accountNo) {
     throw new Error("Account verification mismatch.");
+    setLoader(false)
   }
 
   const masked =
     result.masked || (result.username ? maskNameLocal(result.username) : "");
   if (!masked) {
     throw new Error("Recipient name is unavailable.");
+    setLoader(false)
+  }
+
+  if (result.success) {
+    clearRecipientResult()
   }
 
   return { masked, accountNo: returnedAccountNo };
@@ -475,6 +507,11 @@ if (recipientInput) {
       setRecipientResult("");
       return;
     }
+    if (accountNo.length < 10) {
+      Amnt_Mess.style.display = "none";
+      clearRecipientResult();
+      return;
+    }
     if (!/^\d+$/.test(accountNo)) {
       setRecipientResult("Account number must contain digits only.", "error");
       return;
@@ -484,17 +521,17 @@ if (recipientInput) {
       return;
     }
 
-    setRecipientResult("Verifying account", "checking");
-
     lookupTimer = setTimeout(async () => {
       const currentSeq = lookupSeq;
+      setLoader(true)
       try {
         const recipient = await validateRecipientAccount(accountNo);
         if (currentSeq !== lookupSeq) return;
 
         verifiedRecipient = recipient.masked;
         verifiedAccountNo = recipient.accountNo;
-        setRecipientResult("Valid Account ", "success");
+        Amnt_Mess.style.display = "flex";
+        setLoader(false);
         syncButtons();
       } catch (error) {
         if (currentSeq !== lookupSeq) return;
@@ -503,6 +540,7 @@ if (recipientInput) {
         verifiedAccountNo = null;
         syncButtons();
         setRecipientResult(error.message, "error");
+        setLoader(false)
       }
     }, 400);
   });
@@ -551,18 +589,19 @@ function validateTransferForm() {
 async function proceedBtn() {
   if (isSending || proceeding) return;
   proceeding = true;
+  setLoader(true)
 
   try {
     clearTransactionResult();
     const v = validateTransferForm();
     if (v.error) {
-      showTransactionResult(v.error, "error");
+      showToast(v.error, "error");
       return;
     }
 
     const balanceOK = await loadBalance();
     if (!balanceOK || currentBalance === null) {
-      showTransactionResult(
+      showToast(
         "Cannot continue because your balance could not be loaded.",
         "error"
       );
@@ -570,7 +609,7 @@ async function proceedBtn() {
     }
 
     if (v.amount > currentBalance) {
-      showTransactionResult(
+      showToast(
         "Insufficient balance. Available: " + formatPeso(currentBalance),
         "error"
       );
@@ -583,6 +622,7 @@ async function proceedBtn() {
     fillReceipt(v);
     showReceiptScreen();
     syncButtons();
+    setLoader(false)
   } finally {
     proceeding = false;
   }
@@ -592,13 +632,14 @@ function failToForm(message) {
   confirmStep = false;
   pending = null;
   showFormScreen();
-  showTransactionResult(message, "error");
+  showToast(message, "error");
 }
 
 if (sendMoneyForm) {
   sendMoneyForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (isSending || transferComplete) return;
+    setLoader(true)
 
     if (!confirmStep || !pending) {
       await proceedBtn();
@@ -644,6 +685,7 @@ if (sendMoneyForm) {
       setRecipientResult("");
 
       finalReceipt();
+      setLoader(false)
     } catch (error) {
       if (transferDone) {
         console.error("Post-transfer display error:", error);
@@ -665,6 +707,7 @@ if (sendMoneyForm) {
 
 function setAmountWarning(tooMuch) {
   const availableEl = document.getElementById("availableBal");
+  if (amountLayout) amountLayout.classList.toggle("active", tooMuch);
   if (amountInput) amountInput.classList.toggle("active", tooMuch);
   if (availableEl) availableEl.style.display = tooMuch ? "none" : "";
 }

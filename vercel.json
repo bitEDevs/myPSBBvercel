@@ -9,6 +9,9 @@
     { "source": "/s/message/(.*)", "destination": "/inbox.html" },
     { "source": "/s/send/(.*)", "destination": "/sendMoney.html" },
     { "source": "/s/receive/(.*)", "destination": "/receiveMoney.html" },
-    { "source": "/s/receipt/(.*)", "destination": "/receipt.html" }
+    { "source": "/s/receipt/(.*)", "destination": "/receipt.html" },
+    { "source": "/s/deposit/(.*)", "destination": "/deposit.html" },
+    { "source": "/s/qr/(.*)", "destination": "/qrCode.html" },
+    { "source": "/s/profile/(.*)", "destination": "/profile.html" }
   ]
 }

@@ -1,0 +1,225 @@
+.psbb-icon-loaders {
+  position: fixed;
+  inset: 0; /* Sinasakop ang buong screen mula top, right, bottom, hanggang left */
+  z-index: 9999;
+
+  /* I-center ang wallet SVG sa gitna ng screen */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  /* Pantay na transparent black (walang hati) */
+  background-color: rgba(0, 0, 0, 0.75);
+
+  /* Optional: subtle glow sa likod ng wallet SVG para mas litaw ang kulay */
+  filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.8));
+  animation: fadeIn 0.5s;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+}
+
+:root {
+  /* Blues - Para sa Trust at Stability */
+  --ocean-trust: #1d4ed8; /* Blue */
+  --sky-breeze: #60a5fa; /* Light Blue */
+  --midnight-vault: #0f172a; /* Navy Blue */
+
+  /* Green - Para sa Growth at Ipon */
+  --emerald-wealth: #15803d; /* Green */
+
+  /* Gold & Yellow - Para sa Prosperity at Highlights */
+  --royal-bullion: #d4af37; /* Gold */
+  --sunlit-coin: #facc15; /* Yellow */
+
+  /* Neutrals */
+  --pure-pearl: #ffffff;
+  --pure-coal: #000000;
+  --cloud-canvas: #f8fafc;
+}
+
+.headerT {
+  position: fixed;
+  display: flex;
+  width: 100%;
+  margin: auto;
+  padding: 10px;
+  background: var(--ocean-trust);
+  color: var(--royal-bullion);
+  font-size: 18px;
+  font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
+  font-weight: 700;
+  text-align: center;
+  justify-content: center;
+}
+
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.mainDeposit {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
+  margin: auto;
+  width: max-content;
+  left: 0;
+  right: 0;
+  top: 50px;
+  height: max-content;
+  font-weight: 800;
+}
+
+.inputName,
+.inputNo {
+  padding: 10px;
+  border: solid var(--ocean-trust) 1px;
+  border-radius: 10px;
+  outline: none;
+}
+
+.amntLayout {
+  position: relative;
+  display: flex;
+  border: var(--ocean-trust) 1px solid;
+  border-radius: 10px;
+  width: 95vw;
+  align-items: center;
+}
+
+.pesoSign {
+  margin-right: 14px;
+  padding-left: 14px;
+}
+
+.decimalPnt {
+  margin-left: 14px;
+  margin-right: 14px;
+}
+
+.inputAmount {
+  box-sizing: border-box;
+  outline: none;
+  width: 95vw;
+  padding: 10px;
+  border-right: solid 1px var(--ocean-trust);
+  border-left: solid 1px var(--ocean-trust);
+  border-top: none;
+  border-bottom: none;
+}
+
+.slideIn {
+  display: flex;
+  animation: slideToLeft 0.8s;
+  flex-direction: column;
+}
+
+@keyframes slideToLeft {
+  from {
+    opacity: 0;
+    transform: translateX(100px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0px);
+  }
+}
+
+.toastBox {
+  position: fixed;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: auto;
+  left: 0;
+  right: 0;
+  inset: 0;
+  background: var(--pure-coal);
+  color: var(--pure-pearl);
+  font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
+  font-size: 16px;
+  width: max-content;
+  height: max-content;
+  font-weight: 600;
+  padding: 20px;
+  animation: ins 0.8s ease;
+}
+
+@keyframes ins {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+}
+
+.outs {
+  animation: outs 0.7s ease;
+}
+
+@keyframes outs {
+  from {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}
+
+.resultQr {
+  position: fixed;
+  display: flex;
+  left: 0;
+  right: 0;
+  inset: 0;
+  margin: auto;
+  width: max-content;
+  height: max-content;
+  animation: slideToLeft .8s;
+}
+
+.download {
+  margin-top: 14px;
+  padding: 12px;
+  width: max-content;
+  font-weight: 700;
+  border-radius: 50px;
+  background: #00b050;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+.edit {
+  margin-top: 8px;
+  padding: 10px;
+  width: max-content;
+  font-weight: 600;
+  border-radius: 50px;
+  background: transparent;
+  color: #0b468c;
+  border: 1px solid #0b468c;
+  cursor: pointer;
+}}

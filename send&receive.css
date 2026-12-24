@@ -1,3 +1,30 @@
+.psbb-icon-loaders {
+  position: fixed;
+  inset: 0; /* Sinasakop ang buong screen mula top, right, bottom, hanggang left */
+  z-index: 9999;
+
+  /* I-center ang wallet SVG sa gitna ng screen */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  /* Pantay na transparent black (walang hati) */
+  background-color: rgba(0, 0, 0, 0.75);
+  
+  /* Optional: subtle glow sa likod ng wallet SVG para mas litaw ang kulay */
+  filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.8));
+  animation: fadeIn .5s;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 * {
   -webkit-tap-highlight-color: transparent;
 }
@@ -46,7 +73,6 @@ body {
   left: 0;
   right: 0;
   flex-direction: column;
-  gap: 10px;
   animation: slideToLeft 0.5s;
 }
 
@@ -64,16 +90,44 @@ input::-webkit-inner-spin-button {
   margin: 0;
 }
 
-.InputAmnt {
-  padding: 10px;
+.amntLayout {
+  position: relative;
+  display: flex;
+  border: var(--ocean-trust) 1px solid;
   border-radius: 10px;
+  width: 85vw;
+  align-items: center;
+}
+
+.pesoSign {
+  margin-right: 14px;
+  padding-left: 14px;
+}
+
+.decimalPnt {
+  margin-left: 14px;
+  margin-right: 14px;
+}
+
+.InputAmnt {
+  box-sizing: border-box;
   outline: none;
-  border: solid 1px var(--ocean-trust);
   width: 80vw;
+  padding: 10px;
+  border-right: solid 1px var(--ocean-trust);
+  border-left: solid 1px var(--ocean-trust);
+  border-top: none;
+  border-bottom: none;
+}
+
+.amntLayout.active {
+  border: solid red 1px;
+  color: red;
 }
 
 .InputAmnt.active {
-  border: solid red 2px;
+  border-left: solid red 1px;
+  border-right: solid red 1px;
   color: red;
 }
 

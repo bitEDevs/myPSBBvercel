@@ -19,6 +19,9 @@ const PREFIX_TO_PAGE = {
 // Mga page na bukas sa lahat (walang kailangang login)
 const PUBLIC_PAGES = ["", "index.html", "ladingIndex.html", "loginPage.html"];
 
+// Forgot password pages: bukas kahit naka-login o hindi
+const RECOVERY_PAGES = ["email", "email.html", "resetPass", "resetPass.html"];
+
 // Totoong pangalan ng page kahit naka-mask ang URL. Kinukuha ISANG BESES, bago mag-mask.
 const REAL_PAGE = (() => {
   const path = window.location.pathname;
@@ -51,6 +54,8 @@ async function verifySession(token) {
 
 // ---------- GUARD ----------
 (function guard() {
+  if (RECOVERY_PAGES.includes(REAL_PAGE)) return;
+
   const user = readUser();
   const hasToken = !!(user && user.token);
 
@@ -741,7 +746,7 @@ if (sendOtpBtn) {
       const data = await response.json();
 
       if (response.ok && data.success) {
-        showToast("OTP sent successfully! Please check your email inbox");
+        showToast(data.message);
         const shownEmail = document.getElementById("inputtedEmail");
         if (shownEmail) shownEmail.textContent = email; // Ipakita ang email na pinagpadalhan
         otpVerifySection.style.display = "flex"; // Ipakita ang OTP input at Verify button
@@ -786,8 +791,9 @@ async function verifyOtp() {
     const data = await response.json();
 
     if (response.ok && data.success) {
+      sessionStorage.setItem("resetToken", data.resetToken);
       showToast("Email successfully verified!");
-      window.location.replace("resetPass.html");
+      window.location.replace("/resetPass.html");
     } else {
       showToast(data.message || "Invalid or expired OTP");
     }
@@ -845,37 +851,28 @@ if (resetPassForm) {
       return;
     }
 
-    // 2. Kunin ang user ID mula sa localStorage
-    const savedUser = getSavedUser();
-    if (!savedUser || !savedUser.id) {
-      showToast("User session not found. Please log in again.");
+    // 2. Kunin ang reset token mula sa OTP verification
+    const resetToken = sessionStorage.getItem("resetToken");
+    if (!resetToken) {
+      showToast("Please verify your email first.");
+      setTimeout(() => window.location.replace("/email.html"), 1500);
       return;
     }
 
     setLoader(true);
     try {
-      const response = await fetch(`${API_URL}/api/reset-password`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${savedUser.token}`,
-        },
-        body: JSON.stringify({
-          passcode,
-          newPassword,
-        }),
+      const { response, data } = await postJSON(`${API_URL}/api/reset-password`, {
+        resetToken,
+        passcode,
+        newPassword,
       });
 
-      const data = await response.json();
-
       if (response.ok && data.success) {
+        sessionStorage.removeItem("resetToken");
+        localStorage.removeItem("currentUser");
         showToast("Password updated successfully!");
         resetPassForm.reset();
-        setTimeout(() => {
-          window.location.replace("/loginPage.html");
-          hide("notaccWrp1");
-          show("notaccWrp2");
-        }, 1500);
+        setTimeout(() => window.location.replace("/loginPage.html"), 1500);
       } else {
         showToast(data.message || "Failed to update password.");
       }
@@ -895,4 +892,3 @@ function forget() {
 function goToLOg() {
   window.location.replace("/loginPage.html")
 }
-

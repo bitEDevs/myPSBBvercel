@@ -118,6 +118,8 @@ const JWT_ENDPOINT = `${API_URL}/api/check-session`;
     "sendMoney.html": "send",
     receiveMoney: "receive",
     "receiveMoney.html": "receive",
+    profile: "profile",
+    "profile.html": "profile",
   };
 
   let prefix = routeMap[page];
@@ -247,6 +249,14 @@ function home() {
 
 function inbox() {
   window.location.href = "/inbox.html";
+}
+
+function qrscan() {
+  window.location.href = "/qrCode.html";
+}
+
+function profile() {
+  window.location.href = "/profile.html";
 }
 
 function sendMoney() {
@@ -690,6 +700,11 @@ function Send() {
   setLoader(true);
 }
 
+function Deposit() {
+  window.location.href = "/deposit.html";
+  setLoader(true);
+}
+
 function renderNotification(n) {
   const card = document.createElement("article");
   card.className = `notification-card ${n.is_read ? "read" : "unread"}`;
@@ -765,3 +780,266 @@ function renderNotification(n) {
 
   return card;
 }
+
+// avatar-crop.js: toast + 1:1 cropper para sa profile photo
+(() => {
+  const input = document.getElementById("avatarInput");
+  const preview = document.getElementById("avatarPreview");
+  if (!input || !preview) return;
+
+  const MAX_SIZE = 2 * 1024 * 1024; // 2MB
+  const MIN_SIDE = 200; // pinakamaliit na lapad o taas
+  const VIEW = 280; // laki ng crop area (px)
+  const OUTPUT = 512; // laki ng final na image (px)
+
+  // ---------- CSS at HTML (kusang idadagdag) ----------
+  const style = document.createElement("style");
+  style.textContent = `
+    .toast {
+      position: fixed; left: 50%; top: calc(16px + env(safe-area-inset-top, 0px));
+      transform: translate(-50%, -12px); width: max-content; max-width: 90vw;
+      padding: 12px 18px; border-radius: 10px; background: #0f172a; color: #fff;
+      border-left: 4px solid #d4af37; font: 600 14px/1.4 system-ui, sans-serif;
+      opacity: 0; pointer-events: none; transition: .25s; z-index: 9999;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast.error { border-left-color: #ef4444; }
+    .crop-box {
+      border: 1px solid #d4af37; border-radius: 16px; padding: 16px;
+      background: #0f172a; color: #fff; text-align: center;
+      font-family: system-ui, sans-serif; max-width: 94vw;
+    }
+    .crop-box::backdrop { background: rgba(0, 0, 0, .75); }
+    .crop-area {
+      position: relative; width: ${VIEW}px; max-width: 100%; aspect-ratio: 1;
+      margin: 0 auto; overflow: hidden; border-radius: 8px;
+    }
+    .crop-area canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+    .crop-area::after {
+      content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+      border: 2px solid #d4af37; box-shadow: 0 0 0 999px rgba(15, 23, 42, .55);
+    }
+    .crop-box input[type="range"] { width: 100%; margin: 14px 0; accent-color: #d4af37; }
+    .crop-actions { display: flex; gap: 10px; }
+    .crop-actions button {
+      flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #d4af37;
+      background: transparent; color: #fff; font-weight: 700; cursor: pointer;
+    }
+    .crop-actions .save { background: #d4af37; color: #0f172a; }
+  `;
+  document.head.appendChild(style);
+
+  document.body.insertAdjacentHTML("beforeend", `
+    <div class="toast" role="status" aria-live="polite"></div>
+    <dialog class="crop-box" aria-label="Crop photo">
+      <p>Drag the photo to reposition</p>
+      <div class="crop-area">
+        <canvas width="${OUTPUT}" height="${OUTPUT}" tabindex="0"></canvas>
+      </div>
+      <input type="range" min="1" step="0.01" value="1" aria-label="Zoom" />
+      <div class="crop-actions">
+        <button type="button" class="cancel">Cancel</button>
+        <button type="button" class="save">Save photo</button>
+      </div>
+    </dialog>
+  `);
+
+  const toast = document.querySelector(".toast");
+  const dialog = document.querySelector(".crop-box");
+  const canvas = dialog.querySelector("canvas");
+  const ctx = canvas.getContext("2d");
+  const zoom = dialog.querySelector('input[type="range"]');
+
+  let toastTimer;
+  function showToast(message, type = "success") {
+    toast.textContent = message;
+    toast.className = `toast show ${type === "error" ? "error" : ""}`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 3000);
+  }
+
+  // ---------- Cropper ----------
+  let img = null;
+  let x = 0, y = 0, scale = 1, baseScale = 1;
+  let last = null;
+
+  function draw() {
+    const w = img.naturalWidth * scale;
+    const h = img.naturalHeight * scale;
+    // Huwag hayaang magkaroon ng bakanteng gilid
+    x = Math.min(0, Math.max(OUTPUT - w, x));
+    y = Math.min(0, Math.max(OUTPUT - h, y));
+    ctx.clearRect(0, 0, OUTPUT, OUTPUT);
+    ctx.drawImage(img, x, y, w, h);
+  }
+
+  function openCropper(image) {
+    img = image;
+    const shortSide = Math.min(img.naturalWidth, img.naturalHeight);
+    baseScale = OUTPUT / shortSide; // punuin ang square
+    scale = baseScale;
+    x = (OUTPUT - img.naturalWidth * scale) / 2; // simula sa gitna
+    y = (OUTPUT - img.naturalHeight * scale) / 2;
+    zoom.max = Math.max(1, Math.min(4, shortSide / MIN_SIDE));
+    zoom.value = 1;
+    draw();
+    dialog.showModal();
+  }
+
+  zoom.addEventListener("input", () => {
+    const next = baseScale * Number(zoom.value);
+    const center = OUTPUT / 2;
+    x = center - (center - x) * (next / scale);
+    y = center - (center - y) * (next / scale);
+    scale = next;
+    draw();
+  });
+
+  // Drag gamit ang mouse o daliri
+  canvas.addEventListener("pointerdown", (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    last = { x: e.clientX, y: e.clientY };
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!last) return;
+    const ratio = OUTPUT / canvas.clientWidth;
+    x += (e.clientX - last.x) * ratio;
+    y += (e.clientY - last.y) * ratio;
+    last = { x: e.clientX, y: e.clientY };
+    draw();
+  });
+  ["pointerup", "pointercancel"].forEach((type) =>
+    canvas.addEventListener(type, () => (last = null))
+  );
+
+  // Arrow keys para sa keyboard users
+  canvas.addEventListener("keydown", (e) => {
+    const moves = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] };
+    if (!moves[e.key]) return;
+    e.preventDefault();
+    x += moves[e.key][0];
+    y += moves[e.key][1];
+    draw();
+  });
+
+  dialog.querySelector(".cancel").addEventListener("click", () => dialog.close());
+  // ---------- Save sa sariling backend ----------
+  const AVATAR_URL = "https://mypsbbbackend.onrender.com/api/avatar";
+
+  function getToken() {
+    try {
+      return JSON.parse(localStorage.getItem("currentUser"))?.token;
+    } catch {
+      return null;
+    }
+  }
+
+  let hasNewPhoto = false;
+
+  // Kopya ng picture sa browser para lumabas agad pagbukas ng page
+  function getCacheKey() {
+    try {
+      const id = JSON.parse(localStorage.getItem("currentUser"))?.id;
+      return id ? `avatar_${id}` : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function cachePhoto(photo) {
+    const key = getCacheKey();
+    if (!key) return;
+    try {
+      if (photo) localStorage.setItem(key, photo);
+      else localStorage.removeItem(key);
+    } catch (err) {
+      console.error("Cache avatar error:", err);
+    }
+  }
+
+  const cached = getCacheKey() && localStorage.getItem(getCacheKey());
+  if (cached) preview.src = cached;
+
+  // Pag-load ng page: kunin ang naka-save na picture
+  if (getToken()) {
+    fetch(AVATAR_URL, { headers: { Authorization: `Bearer ${getToken()}` } })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        // Huwag patungan kung may bago nang pinili habang naglo-load
+        if (!data || hasNewPhoto) return;
+        if (data.photo) {
+          preview.src = data.photo;
+          cachePhoto(data.photo);
+        }
+      })
+      .catch((err) => console.error("Load avatar error:", err));
+  }
+
+  dialog.querySelector(".save").addEventListener("click", async () => {
+    // Paliitin sa 256x256 JPEG para magaan i-save
+    const small = document.createElement("canvas");
+    small.width = small.height = 256;
+    const sctx = small.getContext("2d");
+    sctx.fillStyle = "#fff";
+    sctx.fillRect(0, 0, 256, 256);
+    sctx.drawImage(canvas, 0, 0, 256, 256);
+    const photo = small.toDataURL("image/jpeg", 0.85);
+    dialog.close();
+
+    const token = getToken();
+    if (!token) return showToast("Please log in first.", "error");
+
+    // Ipakita agad, kahit hindi pa tapos mag-save
+    const oldPhoto = preview.src;
+    hasNewPhoto = true;
+    preview.src = photo;
+    showToast("Saving photo...");
+
+    try {
+      const res = await fetch(AVATAR_URL, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ photo }),
+      });
+      if (!res.ok) throw new Error(`Status ${res.status}`);
+      cachePhoto(photo);
+      showToast("Profile photo saved.");
+    } catch (err) {
+      console.error("Save avatar error:", err);
+      preview.src = oldPhoto; // ibalik ang dati kapag hindi na-save
+      showToast("Couldn't save the photo. Please try again.", "error");
+    }
+  });
+
+  // ---------- Pagpili ng file ----------
+  input.addEventListener("change", () => {
+    const file = input.files[0];
+    input.value = ""; // para mapili ulit ang parehong file
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      showToast("Only image files are allowed.", "error");
+      return;
+    }
+    if (file.size > MAX_SIZE) {
+      showToast("File is too large. Maximum size is 2MB.", "error");
+      return;
+    }
+
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      URL.revokeObjectURL(url);
+      if (image.naturalWidth < MIN_SIDE || image.naturalHeight < MIN_SIDE) {
+        showToast("Image is too small. It must be at least 200x200 pixels.", "error");
+        return;
+      }
+      openCropper(image);
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(url);
+      showToast("Couldn't read the image. Please choose another one.", "error");
+    };
+    image.src = url;
+  });
+})();

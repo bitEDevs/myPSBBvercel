@@ -193,12 +193,451 @@
       </div>
     </div>
     <div class="mainBodyDsh">
-      <span style="font-family: cursive; font-size: 20px; font-weight: 900"
-        >Hello</span
+      <svg
+        style="
+          display: flex;
+          position: relative;
+          margin: 0;
+          left: 10px;
+          top: 10px;
+        "
+        width="215"
+        height="80"
+        viewBox="0 0 215 80"
+        fill="none"
+        xmlns="http://w3.org"
       >
+        <defs>
+          <!-- Luxury Gold Gradient -->
+          <linearGradient id="peekGold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FACC15" />
+            <stop offset="55%" stop-color="#D4AF37" />
+            <stop offset="100%" stop-color="#9A7314" />
+          </linearGradient>
+
+          <!-- Soft Cream-White Cat Fur -->
+          <linearGradient
+            id="peekCatFur"
+            x1="25"
+            y1="20"
+            x2="60"
+            y2="75"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop offset="0%" stop-color="#FFFFFF" />
+            <stop offset="75%" stop-color="#FEFCE8" />
+            <stop offset="100%" stop-color="#FDE68A" />
+          </linearGradient>
+
+          <!-- Clip Path so the cat smoothly peeks up from the bottom edge -->
+          <clipPath id="cardInnerClip">
+            <rect x="2" y="2" width="211" height="76" rx="21" />
+          </clipPath>
+        </defs>
+
+        <!-- Transparent White Frosted Glass Pill -->
+        <rect
+          x="1.5"
+          y="1.5"
+          width="212"
+          height="77"
+          rx="22"
+          fill="#FFFFFF"
+          fill-opacity="0.76"
+          stroke="url(#peekGold)"
+          stroke-opacity="0.55"
+          stroke-width="1.5"
+        />
+
+        <!-- Inner Clipped Scene -->
+        <g clip-path="url(#cardInnerClip)">
+          <!-- Soft Gold Halo Glow Behind Cat -->
+          <circle cx="48" cy="54" r="34" fill="#FACC15" fill-opacity="0.2" />
+
+          <!-- Peeking Cat Group (Slides up gently + tilts head) -->
+          <g>
+            <animateTransform
+              attributeName="transform"
+              type="translate"
+              values="0 6; 0 0; 0 6"
+              dur="2.8s"
+              calcMode="spline"
+              keySplines="0.45 0 0.55 1; 0.45 0 0.55 1"
+              repeatCount="indefinite"
+            />
+
+            <!-- Head + Ears Tilt -->
+            <g>
+              <animateTransform
+                attributeName="transform"
+                type="rotate"
+                values="-4 48 56; 5 48 56; -4 48 56"
+                dur="2.8s"
+                calcMode="spline"
+                keySplines="0.45 0 0.55 1; 0.45 0 0.55 1"
+                repeatCount="indefinite"
+              />
+
+              <!-- Cat Ears -->
+              <path
+                d="M31 37L28 19L42 27Z"
+                fill="url(#peekCatFur)"
+                stroke="#D4AF37"
+                stroke-width="1.3"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M65 37L68 19L54 27Z"
+                fill="url(#peekCatFur)"
+                stroke="#D4AF37"
+                stroke-width="1.3"
+                stroke-linejoin="round"
+              />
+              <!-- Inner Pink Ears -->
+              <path d="M33 34L31 23L39.5 28Z" fill="#FDA4AF" />
+              <path d="M63 34L65 23L56.5 28Z" fill="#FDA4AF" />
+
+              <!-- Cat Head -->
+              <ellipse
+                cx="48"
+                cy="44"
+                rx="19"
+                ry="16"
+                fill="url(#peekCatFur)"
+                stroke="#D4AF37"
+                stroke-width="1.3"
+              />
+
+              <!-- Golden Forehead Stripes -->
+              <line
+                x1="48"
+                y1="28.5"
+                x2="48"
+                y2="33"
+                stroke="#D4AF37"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+              <line
+                x1="43.5"
+                y1="29.5"
+                x2="44.2"
+                y2="33"
+                stroke="#D4AF37"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
+              <line
+                x1="52.5"
+                y1="29.5"
+                x2="51.8"
+                y2="33"
+                stroke="#D4AF37"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
+
+              <!-- Happy Sparkling Eyes -->
+              <g>
+                <ellipse cx="41" cy="42.5" rx="2.5" ry="3" fill="#1E293B">
+                  <animate
+                    attributeName="ry"
+                    values="3; 3; 0.2; 3; 3"
+                    dur="3.6s"
+                    repeatCount="indefinite"
+                  />
+                </ellipse>
+                <ellipse cx="55" cy="42.5" rx="2.5" ry="3" fill="#1E293B">
+                  <animate
+                    attributeName="ry"
+                    values="3; 3; 0.2; 3; 3"
+                    dur="3.6s"
+                    repeatCount="indefinite"
+                  />
+                </ellipse>
+                <circle cx="40.1" cy="41.4" r="1" fill="#FFFFFF" />
+                <circle cx="54.1" cy="41.4" r="1" fill="#FFFFFF" />
+              </g>
+
+              <!-- Rosy Cheeks -->
+              <ellipse
+                cx="36.5"
+                cy="46.8"
+                rx="3"
+                ry="1.5"
+                fill="#FB7185"
+                fill-opacity="0.45"
+              />
+              <ellipse
+                cx="59.5"
+                cy="46.8"
+                rx="3"
+                ry="1.5"
+                fill="#FB7185"
+                fill-opacity="0.45"
+              />
+
+              <!-- Cute Pink Nose & Smile -->
+              <polygon points="46.5 46 49.5 46 48 47.8" fill="#F43F5E" />
+              <path
+                d="M44.5 49.2C45.5 50.8 47.2 50.8 48 49C48.8 50.8 50.5 50.8 51.5 49.2"
+                stroke="#1E293B"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+            </g>
+
+            <!-- Two Cute Paws Resting on the Bottom Edge (Peeking Pose!) -->
+            <g>
+              <ellipse
+                cx="35"
+                cy="72"
+                rx="6.5"
+                ry="5"
+                fill="#FFFFFF"
+                stroke="#D4AF37"
+                stroke-width="1.3"
+              />
+              <line
+                x1="33"
+                y1="70"
+                x2="33"
+                y2="73"
+                stroke="#D4AF37"
+                stroke-width="1.1"
+                stroke-linecap="round"
+              />
+              <line
+                x1="37"
+                y1="70"
+                x2="37"
+                y2="73"
+                stroke="#D4AF37"
+                stroke-width="1.1"
+                stroke-linecap="round"
+              />
+
+              <ellipse
+                cx="61"
+                cy="72"
+                rx="6.5"
+                ry="5"
+                fill="#FFFFFF"
+                stroke="#D4AF37"
+                stroke-width="1.3"
+              />
+              <line
+                x1="59"
+                y1="70"
+                x2="59"
+                y2="73"
+                stroke="#D4AF37"
+                stroke-width="1.1"
+                stroke-linecap="round"
+              />
+              <line
+                x1="63"
+                y1="70"
+                x2="63"
+                y2="73"
+                stroke="#D4AF37"
+                stroke-width="1.1"
+                stroke-linecap="round"
+              />
+            </g>
+          </g>
+        </g>
+
+        <!-- Animated Floating Gold Speech Bubble + "Hi!" Text -->
+        <g transform="translate(86, 15)">
+          <animateTransform
+            attributeName="transform"
+            type="translate"
+            values="86 15; 86 12; 86 15"
+            dur="2.8s"
+            calcMode="spline"
+            keySplines="0.45 0 0.55 1; 0.45 0 0.55 1"
+            repeatCount="indefinite"
+          />
+
+          <!-- Modern Speech Bubble Pill -->
+          <path
+            d="M12 0H98C104.627 0 110 5.37258 110 12V36C110 42.6274 104.627 48 98 48H18L6 54L10 46.5C5.2 44.8 2 40.3 2 35V12C2 5.37258 7.37258 0 12 0Z"
+            fill="#FEF9C3"
+            fill-opacity="0.85"
+            stroke="url(#peekGold)"
+            stroke-width="1.4"
+          />
+
+          <!-- "Hi!" Text inside Speech Bubble -->
+          <text
+            x="18"
+            y="33"
+            fill="url(#peekGold)"
+            font-family="'Gill Sans', 'Segoe UI', sans-serif"
+            font-size="28"
+            font-weight="800"
+            letter-spacing="-0.3"
+          >
+            Hi!
+          </text>
+
+          <!-- Animated Gold Peso Sparkle Badge beside "Hi!" -->
+          <g transform="translate(74, 11)">
+            <circle cx="13" cy="13" r="11" fill="url(#peekGold)" />
+            <path
+              d="M10.5 18V8.5h3.2a2.5 2.5 0 0 1 0 5h-3.2"
+              stroke="#FFFFFF"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <line
+              x1="9"
+              y1="10.5"
+              x2="16.5"
+              y2="10.5"
+              stroke="#FFFFFF"
+              stroke-width="1.3"
+              stroke-linecap="round"
+            />
+            <line
+              x1="9"
+              y1="12.5"
+              x2="16.5"
+              y2="12.5"
+              stroke="#FFFFFF"
+              stroke-width="1.3"
+              stroke-linecap="round"
+            />
+          </g>
+        </g>
+      </svg>
+      <svg
+        style="position: absolute; top: 10px; right: 0px"
+        width="180"
+        height="68"
+        viewBox="0 0 230 68"
+        fill="none"
+        xmlns="http://w3.org"
+      >
+        <defs>
+          <!-- Luxury Gold Gradient -->
+          <linearGradient id="cleanHelpGold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FACC15" />
+            <stop offset="55%" stop-color="#D4AF37" />
+            <stop offset="100%" stop-color="#9A7314" />
+          </linearGradient>
+        </defs>
+
+        <!-- Left Side: Animated "?" Badge -->
+        <g transform="translate(8, 12)">
+          <!-- Soft Pulse Ring -->
+          <circle
+            cx="22"
+            cy="22"
+            r="19"
+            stroke="#FACC15"
+            stroke-width="1.4"
+            opacity="0.5"
+          >
+            <animate
+              attributeName="r"
+              values="19; 25"
+              dur="2s"
+              repeatCount="indefinite"
+            />
+            <animate
+              attributeName="opacity"
+              values="0.6; 0"
+              dur="2s"
+              repeatCount="indefinite"
+            />
+          </circle>
+
+          <!-- Gold Circle Badge -->
+          <circle cx="22" cy="22" r="19" fill="url(#cleanHelpGold)" />
+          <circle
+            cx="22"
+            cy="22"
+            r="17"
+            stroke="#FFFFFF"
+            stroke-opacity="0.45"
+            stroke-width="1"
+          />
+
+          <!-- Animated Floating "?" Symbol -->
+          <text
+            x="22"
+            y="30"
+            text-anchor="middle"
+            fill="#FFFFFF"
+            font-family="'Gill Sans', 'Segoe UI', sans-serif"
+            font-size="23"
+            font-weight="800"
+          >
+            ?
+            <animateTransform
+              attributeName="transform"
+              type="translate"
+              values="0 0; 0 -2; 0 0"
+              dur="1.8s"
+              repeatCount="indefinite"
+            />
+          </text>
+        </g>
+
+        <!-- Right Side: "Need Help?" Text + Redirection Button -->
+        <g transform="translate(64, 10)">
+          <text
+            x="0"
+            y="16"
+            fill="#FFFFFF"
+            font-family="'Gill Sans', 'Segoe UI', sans-serif"
+            font-size="17"
+            font-weight="800"
+          >
+            Need Help?
+          </text>
+
+          <!-- Clickable Redirection Button -->
+          <a href="/help.html" style="cursor: pointer">
+            <g transform="translate(0, 23)">
+              <rect
+                x="0"
+                y="0"
+                width="118"
+                height="26"
+                rx="13"
+                fill="url(#cleanHelpGold)"
+              />
+              <text
+                x="14"
+                y="17"
+                fill="#FFFFFF"
+                font-family="'Gill Sans', 'Segoe UI', sans-serif"
+                font-size="11.5"
+                font-weight="700"
+              >
+                Contact Support
+              </text>
+              <!-- Arrow Icon -->
+              <path
+                d="M101 13H109M109 13L105.5 9.5M109 13L105.5 16.5"
+                stroke="#FFFFFF"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </g>
+          </a>
+        </g>
+      </svg>
+
       <div class="settingDash">
-        <div class="thisSet"><button class="thisHBtn">Personal</button></div>
-        <div class="thisSet"><button class="thisHBtn">Savings</button></div>
+        <div class="thisSet">
+          <button class="thisHBtn">Personal Savings</button>
+        </div>
         <div class="thisSet"><button class="thisHBtn">Loan</button></div>
       </div>
       <div class="balBody">
@@ -264,15 +703,10 @@
             data-balance="₱ 0.00"
             >Please wait...</span
           >
-          <br />
-          <div class="acInfo">
-            <span class="accName" id="userNameDis">User</span>
-            <span class="accNo" id="accNoDis"></span>
-          </div>
         </div>
       </div>
-      <div class="btnsFeature" onclick="Send()">
-        <button class="btnDep">
+      <div class="btnsFeature">
+        <button class="btnDep" onclick="Send()">
           <svg
             xmlns="http://w3.org"
             width="24"
@@ -307,9 +741,9 @@
             <path d="M5.4 16.5h4.2" stroke-width="1.1" />
           </svg>
 
-          Send Money
+          Send
         </button>
-        <button class="btnWith">
+        <button class="btnWith" onclick="Deposit()">
           <svg
             xmlns="http://w3.org"
             width="24"
@@ -322,36 +756,41 @@
             stroke-linejoin="round"
           >
             <defs>
-              <mask id="withdraw-peso-mask">
+              <mask id="deposit-bank-peso-mask">
                 <rect width="24" height="24" fill="white" />
-                <circle cx="17.5" cy="17.5" r="6.5" fill="black" />
+                <!-- Cutout para sa Peso Coin sa bottom-left -->
+                <circle cx="7.5" cy="16.5" r="6.5" fill="black" />
+                <!-- Cutout para sa Airplane Arrow sa top-right -->
+                <path d="M23 1 13 11" stroke="black" stroke-width="5" />
               </mask>
             </defs>
 
-            <!-- ATM Slot & Dispensing Bill (masked around the coin) -->
-            <g mask="url(#withdraw-peso-mask)">
-              <!-- ATM Slot Top Bar -->
-              <path d="M2 5h20" />
-              <path d="M4 5v2a1 1 0 0 0 1 1h1" />
-              <path d="M20 5v2a1 1 0 0 1-1 1h-1" />
-              <!-- Dispensing Bill -->
-              <rect x="6" y="5" width="12" height="15" rx="1.5" />
-              <!-- Downward Arrow on Bill -->
-              <path d="M12 9v6" />
-              <path d="m9.5 12.5 2.5 2.5 2.5-2.5" />
+            <!-- Bank Building (masked around the coin & incoming arrow) -->
+            <g mask="url(#deposit-bank-peso-mask)">
+              <polygon points="12 2 22 7 2 7 12 2" />
+              <line x1="6" y1="7" x2="6" y2="18" />
+              <line x1="10" y1="7" x2="10" y2="18" />
+              <line x1="14" y1="7" x2="14" y2="18" />
+              <line x1="18" y1="7" x2="18" y2="18" />
+              <line x1="2" y1="18" x2="22" y2="18" />
+              <line x1="2" y1="21" x2="22" y2="21" />
             </g>
 
-            <!-- Overlapping Peso Coin Badge -->
-            <circle cx="17.5" cy="17.5" r="5" />
+            <!-- Incoming Paper-Plane Arrow (Nakatutok paloob sa bangko) -->
+            <path d="M22 2 14.5 9.5" stroke-width="1.8" />
+            <polyline points="20 9.5 14.5 9.5 14.5 4" stroke-width="1.8" />
+
+            <!-- Overlapping Peso Coin Badge (Bottom-Left) -->
+            <circle cx="7.5" cy="16.5" r="5" />
             <path
-              d="M16.2 20v-4.8h1.8a1.4 1.4 0 0 1 0 2.8h-1.8"
+              d="M6.2 19V14.2h1.8a1.4 1.4 0 0 1 0 2.8H6.2"
               stroke-width="1.4"
             />
-            <path d="M15.4 16.3h4.2" stroke-width="1.1" />
-            <path d="M15.4 17.5h4.2" stroke-width="1.1" />
+            <path d="M5.4 15.3h4.2" stroke-width="1.1" />
+            <path d="M5.4 16.5h4.2" stroke-width="1.1" />
           </svg>
 
-          Withdraw
+          Deposit
         </button>
       </div>
       <div class="btmBtn">
@@ -395,28 +834,64 @@
             </svg>
             Inbox
           </button>
-          <button class="navBtn" onclick="qrscan()">
-            <svg
-              xmlns="http://w3.org"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#d4af37"
-              stroke-width="2.25"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              class="svg-icon"
-            >
-              <rect x="3" y="3" width="6" height="6" rx="1" />
-              <rect x="15" y="3" width="6" height="6" rx="1" />
-              <rect x="3" y="15" width="6" height="6" rx="1" />
-              <path d="M15 15h2v2h-2z" />
-              <path d="M19 15h2v4h-2" />
-              <path d="M15 19h4v2h-4" />
-            </svg>
-            QR scan
-          </button>
+          <div
+            style="
+              display: flex;
+              position: relative;
+              font-family:
+                &quot;Gill Sans&quot;, &quot;Gill Sans MT&quot;, Calibri,
+                &quot;Trebuchet MS&quot;, sans-serif;
+              font-weight: 700;
+              color: white;
+              font-size: 12px;
+              justify-content: center;
+              flex-direction: column;
+              align-items: center;
+              text-align: center;
+              bottom: 30px;
+            "
+          >
+            <button class="navBtn" onclick="qrscan()">
+              <div
+                style="
+                  position: relative;
+                  display: flex;
+                  flex-direction: column;
+                "
+              >
+                <span
+                  style="
+                    position: relative;
+                    background: #1e3a8a;
+                    padding: 10px;
+                    border-radius: 50px;
+                    border: 1px solid rgba(30, 58, 138, 0.6);
+                  "
+                >
+                  <svg
+                    xmlns="http://w3.org"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#d4af37"
+                    stroke-width="2.25"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="svg-icon"
+                  >
+                    <rect x="3" y="3" width="6" height="6" rx="1" />
+                    <rect x="15" y="3" width="6" height="6" rx="1" />
+                    <rect x="3" y="15" width="6" height="6" rx="1" />
+                    <path d="M15 15h2v2h-2z" />
+                    <path d="M19 15h2v4h-2" />
+                    <path d="M15 19h4v2h-4" />
+                  </svg>
+                </span>
+              </div>
+            </button>
+            <span>QR scan</span>
+          </div>
           <button class="navBtn" onclick="historytrns()">
             <svg
               xmlns="http://w3.org"
@@ -471,8 +946,15 @@
           </button>
         </div>
       </div>
+      <p id="lockNote">Checking verification...</p>
+
+      <div data-require-verified inert>
+        <!-- send money form, buttons, atbp. -->
+      </div>
+
     </div>
     <script src="/noft-Api.js"></script>
     <script src="/dashboard.js"></script>
+    <script src="/status.js"></script>
   </body>
 </html>
