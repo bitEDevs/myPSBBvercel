@@ -1,4 +1,3 @@
-
 "use strict";
 
 window.PSBB = (() => {
@@ -48,7 +47,11 @@ window.PSBB = (() => {
     const data = await res.json().catch(() => ({}));
 
     // Session expired or invalid
-    if (res.status === 401 || res.status === 403) {
+    // Ang NOT_VERIFIED ay 403 din, pero HINDI dapat mag-logout
+    if (
+      res.status === 401 ||
+      (res.status === 403 && data.code !== "NOT_VERIFIED")
+    ) {
       localStorage.removeItem("currentUser");
       window.location.replace("/index.html");
       throw new Error("Session expired. Please log in again.");

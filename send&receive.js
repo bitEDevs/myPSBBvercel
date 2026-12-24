@@ -109,6 +109,8 @@ const JWT_ENDPOINT = `${API_URL}/api/check-session`;
     "receiveMoney.html": "receive",
     "receipt": "receipt",
     "receipt.html": "receipt",
+    "profile": "profile",
+    "profile.html": "profile",
   };
 
   let prefix = routeMap[page];
@@ -131,6 +133,15 @@ function setLoader(visible) {
   if (loader) loader.style.display = visible ? "flex" : "none";
 }
 
+function showToast(message) {
+  const el = document.createElement("div");
+  el.className = "toastBox";
+  el.textContent = message;
+  el.style.zIndex = "10000";
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2500);
+}
+
 // 1. LOADER
 window.addEventListener("load", function () {
   setLoader(false);
@@ -140,37 +151,37 @@ window.addEventListener("load", function () {
 // SEND MONEY ELEMENTS
 // ========================================
 
-const recipientInput = document.getElementById("recipientInput");
-const recipientResult = document.getElementById("recipientResult");
+const recipientInput = $("recipientInput");
+const recipientResult = $("recipientResult");
 
-const messageInput = document.getElementById("transferMessage");
-const amountInput = document.getElementById("amountInput");
-const amountLayout = document.getElementById("amntLayout");
+const messageInput = $("transferMessage");
+const amountInput = $("amountInput");
+const amountLayout = $("amntLayout");
 
 // Confirm receipt (#mainReceipt)
-const receiptName = document.getElementById("receiptName");
-const accNoReceipt = document.getElementById("accNoReceipt");
-const BalReceipt = document.getElementById("BalReceipt");
-const AmntReceipt = document.getElementById("AmntReceipt");
-const MessReceipt = document.getElementById("MessReceipt");
-const TotalReceipt = document.getElementById("TotalReceipt");
+const receiptName = $("receiptName");
+const accNoReceipt = $("accNoReceipt");
+const BalReceipt = $("BalReceipt");
+const AmntReceipt = $("AmntReceipt");
+const MessReceipt = $("MessReceipt");
+const TotalReceipt = $("TotalReceipt");
 const receiptTitle = document.querySelector("#mainReceipt h1");
 
 // Final receipt (#sentReceipt) - unique IDs
-const sentReceiptName = document.getElementById("sentReceiptName");
-const sentAccNoReceipt = document.getElementById("sentAccNoReceipt");
-const sentAmntReceipt = document.getElementById("sentAmntReceipt");
-const dateTransac = document.getElementById("dateTransac");
-const sentRef = document.getElementById("sentRef");
+const sentReceiptName = $("sentReceiptName");
+const sentAccNoReceipt = $("sentAccNoReceipt");
+const sentAmntReceipt = $("sentAmntReceipt");
+const dateTransac = $("dateTransac");
+const sentRef = $("sentRef");
 
-const sendBtn = document.getElementById("sendBtn");
-const conBtn = document.getElementById("conBtn");
-const sendMoneyForm = document.getElementById("sendMoneyForm");
+const sendBtn = $("sendBtn");
+const conBtn = $("conBtn");
+const sendMoneyForm = $("sendMoneyForm");
 
-const transactionResult = document.getElementById("transactionResult");
-const availableBal = document.getElementById("availableBal");
+const transactionResult = $("transactionResult");
+const availableBal = $("availableBal");
 
-const Amnt_Mess = document.getElementById('amont-messDiv');
+const Amnt_Mess = $("amont-messDiv");
 
 const MAX_MESSAGE_LENGTH = 100;
 
@@ -215,15 +226,11 @@ function showTransactionResult(message, status = "") {
 }
 
 function clearTransactionResult() {
-  if (!transactionResult) return;
-  transactionResult.textContent = "";
-  transactionResult.className = "";
+  showTransactionResult("");
 }
 
 function clearRecipientResult() {
-  if (!recipientResult) return;
-  recipientResult.textContent = "";
-  recipientResult.className = "";
+  setRecipientResult("");
 }
 
 function formatPeso(amount) {
@@ -284,31 +291,27 @@ const SCREEN_IDS = ["backBtn", "h1", "main", "mainReceipt", "sentReceipt"];
 
 function hideAll() {
   SCREEN_IDS.forEach((id) => {
-    const el = document.getElementById(id);
+    const el = $(id);
     if (el) el.style.display = "none";
   });
 }
 
 function showOnly(id, display = "flex") {
   hideAll();
-  const el = document.getElementById(id);
+  const el = $(id);
   if (el) el.style.display = display;
 }
 
 function showFormScreen() {
-  const restore = (id) => {
-    const el = document.getElementById(id);
+  ["backBtn", "h1", "main"].forEach((id) => {
+    const el = $(id);
     if (el) el.style.display = "";
-  };
-  restore("backBtn");
-  restore("h1");
-  restore("main");
+  });
 
-  const receipt = document.getElementById("mainReceipt");
-  if (receipt) receipt.style.display = "none";
-
-  const sent = document.getElementById("sentReceipt");
-  if (sent) sent.style.display = "none";
+  ["mainReceipt", "sentReceipt"].forEach((id) => {
+    const el = $(id);
+    if (el) el.style.display = "none";
+  });
 }
 
 function showReceiptScreen() {
@@ -394,12 +397,12 @@ async function doLoadBalance() {
   syncButtons();
 
   if (availableBal) {
-    availableBal.textContent = "Available balance: " + formatPeso(currentBalance);
+    availableBal.textContent = "Loading balance...";
   }
 
   try {
     if (typeof PSBB === "undefined" || typeof PSBB.getBalance !== "function") {
-      throw new Error("Wallet API is unavailable. Check notif-api.js loading order.");
+      throw new Error("Wallet API is unavailable. Check noft-Api.js loading order.");
     }
 
     const response = await PSBB.getBalance();
@@ -435,7 +438,7 @@ async function doLoadBalance() {
     }
 
     console.error("Balance load failed:", err);
-    showToast("Unable to load wallet balance. " + balanceError, "error");
+    showToast("Unable to load wallet balance. " + balanceError);
     return false;
   } finally {
     balanceLoading = false;
@@ -450,10 +453,6 @@ loadBalance();
 // ========================================
 
 async function validateRecipientAccount(accountNo) {
-  if (!/^\d{10}$/.test(accountNo)) {
-    throw new Error("");
-  }
-
   if (
     typeof PSBB === "undefined" ||
     typeof PSBB.verifyRecipientAccount !== "function"
@@ -462,31 +461,19 @@ async function validateRecipientAccount(accountNo) {
   }
 
   const result = await PSBB.verifyRecipientAccount(accountNo);
-  if (!result || result.success !== true) {
-    throw new Error("");
-    clearRecipientResult();
-    setLoader(false);
-  }
-  if (result.exists !== true) {
+  if (!result || result.success !== true || result.exists !== true) {
     throw new Error("Account does not exist.");
-    setLoader(false);
   }
 
   const returnedAccountNo = String(result.accountNo || accountNo);
   if (returnedAccountNo !== accountNo) {
     throw new Error("Account verification mismatch.");
-    setLoader(false)
   }
 
   const masked =
     result.masked || (result.username ? maskNameLocal(result.username) : "");
   if (!masked) {
     throw new Error("Recipient name is unavailable.");
-    setLoader(false)
-  }
-
-  if (result.success) {
-    clearRecipientResult()
   }
 
   return { masked, accountNo: returnedAccountNo };
@@ -501,37 +488,29 @@ if (recipientInput) {
     verifiedAccountNo = null;
     syncButtons();
     clearTransactionResult();
+    clearRecipientResult();
+    setLoader(false);
 
     const accountNo = recipientInput.value.trim();
-    if (!accountNo) {
-      setRecipientResult("");
-      return;
-    }
     if (accountNo.length < 10) {
-      Amnt_Mess.style.display = "none";
-      clearRecipientResult();
+      if (Amnt_Mess) Amnt_Mess.style.display = "none";
       return;
     }
-    if (!/^\d+$/.test(accountNo)) {
-      setRecipientResult("Account number must contain digits only.", "error");
-      return;
-    }
-    if (accountNo.length !== 10) {
+    if (!/^\d{10}$/.test(accountNo)) {
       setRecipientResult("Enter a valid 10-digit account number.", "error");
       return;
     }
 
     lookupTimer = setTimeout(async () => {
       const currentSeq = lookupSeq;
-      setLoader(true)
+      setLoader(true);
       try {
         const recipient = await validateRecipientAccount(accountNo);
         if (currentSeq !== lookupSeq) return;
 
         verifiedRecipient = recipient.masked;
         verifiedAccountNo = recipient.accountNo;
-        Amnt_Mess.style.display = "flex";
-        setLoader(false);
+        if (Amnt_Mess) Amnt_Mess.style.display = "flex";
         syncButtons();
       } catch (error) {
         if (currentSeq !== lookupSeq) return;
@@ -540,7 +519,8 @@ if (recipientInput) {
         verifiedAccountNo = null;
         syncButtons();
         setRecipientResult(error.message, "error");
-        setLoader(false)
+      } finally {
+        setLoader(false);
       }
     }, 400);
   });
@@ -589,30 +569,24 @@ function validateTransferForm() {
 async function proceedBtn() {
   if (isSending || proceeding) return;
   proceeding = true;
-  setLoader(true)
+  setLoader(true);
 
   try {
     clearTransactionResult();
     const v = validateTransferForm();
     if (v.error) {
-      showToast(v.error, "error");
+      showToast(v.error);
       return;
     }
 
     const balanceOK = await loadBalance();
     if (!balanceOK || currentBalance === null) {
-      showToast(
-        "Cannot continue because your balance could not be loaded.",
-        "error"
-      );
+      showToast("Cannot continue because your balance could not be loaded.");
       return;
     }
 
     if (v.amount > currentBalance) {
-      showToast(
-        "Insufficient balance. Available: " + formatPeso(currentBalance),
-        "error"
-      );
+      showToast("Insufficient balance. Available: " + formatPeso(currentBalance));
       return;
     }
 
@@ -622,9 +596,9 @@ async function proceedBtn() {
     fillReceipt(v);
     showReceiptScreen();
     syncButtons();
-    setLoader(false)
   } finally {
     proceeding = false;
+    setLoader(false);
   }
 }
 
@@ -632,14 +606,13 @@ function failToForm(message) {
   confirmStep = false;
   pending = null;
   showFormScreen();
-  showToast(message, "error");
+  showToast(message);
 }
 
 if (sendMoneyForm) {
   sendMoneyForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (isSending || transferComplete) return;
-    setLoader(true)
 
     if (!confirmStep || !pending) {
       await proceedBtn();
@@ -649,6 +622,7 @@ if (sendMoneyForm) {
     const p = pending;
     clearTransactionResult();
     setSending(true);
+    setLoader(true);
 
     let transferDone = false;
 
@@ -682,10 +656,9 @@ if (sendMoneyForm) {
       if (amountInput) amountInput.value = "";
       if (messageInput) messageInput.value = "";
       if (recipientInput) recipientInput.value = "";
-      setRecipientResult("");
+      clearRecipientResult();
 
       finalReceipt();
-      setLoader(false)
     } catch (error) {
       if (transferDone) {
         console.error("Post-transfer display error:", error);
@@ -697,6 +670,7 @@ if (sendMoneyForm) {
       }
     } finally {
       setSending(false);
+      setLoader(false);
     }
   });
 }
@@ -706,10 +680,9 @@ if (sendMoneyForm) {
 // ========================================
 
 function setAmountWarning(tooMuch) {
-  const availableEl = document.getElementById("availableBal");
   if (amountLayout) amountLayout.classList.toggle("active", tooMuch);
   if (amountInput) amountInput.classList.toggle("active", tooMuch);
-  if (availableEl) availableEl.style.display = tooMuch ? "none" : "";
+  if (availableBal) availableBal.style.display = tooMuch ? "none" : "";
 }
 
 if (amountInput) {
