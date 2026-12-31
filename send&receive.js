@@ -462,8 +462,15 @@ async function validateRecipientAccount(accountNo) {
 
   const result = await PSBB.verifyRecipientAccount(accountNo);
   if (!result || result.success !== true || result.exists !== true) {
-    throw new Error("Account does not exist.");
+    $("warningAcc").style.display = "none";
+
+    throw new Error ("Account does not exist")
   }
+
+  if (result.status === "unverified") {
+    $("warningVer").style.display = "flex";
+  throw new Error("You are sending money to a Basic User");
+}
 
   const returnedAccountNo = String(result.accountNo || accountNo);
   if (returnedAccountNo !== accountNo) {
@@ -518,7 +525,7 @@ if (recipientInput) {
         verifiedRecipient = null;
         verifiedAccountNo = null;
         syncButtons();
-        setRecipientResult(error.message, "error");
+        $("warningAcc").style.display = "flex";
       } finally {
         setLoader(false);
       }
@@ -532,7 +539,7 @@ if (recipientInput) {
 
 function validateTransferForm() {
   if (!verifiedAccountNo) {
-    return { error: "Please verify the recipient account first." };
+    return { error: "The recipient account is not yet verified." };
   }
 
   if (recipientInput?.value.trim() !== verifiedAccountNo) {
@@ -702,4 +709,10 @@ if (amountInput) {
       clearTransactionResult();
     }
   });
+}
+
+function closeOkay() {
+  $("warningAcc").style.display = "none"
+  $("warningVer").style.display = "none";
+  recipientInput.value = "";
 }

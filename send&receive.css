@@ -276,3 +276,68 @@ input::-webkit-inner-spin-button {
     transform: translateX(0px);
   }
 }
+
+.warningWrap {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  left: 0;
+  right: 0;
+  inset: 0;
+  height: max-content;
+  margin: auto;
+  width: max-content;
+  background: white;
+  border: var(--emerald-wealth) solid 2px;
+  padding: 15px;
+  border-radius: 20px;
+  animation: zoomInElastic 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  z-index: 99;
+  display: none;
+}
+
+.warningVer {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  left: 0;
+  right: 0;
+  inset: 0;
+  height: max-content;
+  margin: auto;
+  width: max-content;
+  background: white;
+  border: var(--emerald-wealth) solid 2px;
+  padding: 15px;
+  border-radius: 20px;
+  animation: zoomInElastic 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  z-index: 99;
+  display: none;
+}
+
+@keyframes zoomInElastic {
+  0% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.okayBtn {
+  padding: 10px;
+  width: 100%;
+  border-radius: 50px;
+  outline: none;
+  border: var(--sunlit-coin) solid 2px;
+  background: var(--emerald-wealth);
+  color: var(--royal-bullion);
+  font-weight: 800;
+  cursor: pointer;
+}

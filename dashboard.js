@@ -120,6 +120,10 @@ const JWT_ENDPOINT = `${API_URL}/api/check-session`;
     "receiveMoney.html": "receive",
     profile: "profile",
     "profile.html": "profile",
+    history: "history",
+    "history.html": "history",
+    "loan": "loan",
+    "loan.html": "loan",
   };
 
   let prefix = routeMap[page];
@@ -249,6 +253,10 @@ function home() {
 
 function inbox() {
   window.location.href = "/inbox.html";
+}
+
+function historytrns() {
+  window.location.href = "/history.html";
 }
 
 function qrscan() {
@@ -494,7 +502,7 @@ document.addEventListener("DOMContentLoaded", () => {
             try {
               await PSBB.markRead(notification.id);
               showToast("Notification marked as read.");
-              await refreshInbox();
+              loadUnreadCount();
             } catch (error) {
               showToast(error.message || "Unable to mark as read.");
             }
@@ -512,11 +520,13 @@ document.addEventListener("DOMContentLoaded", () => {
         deleteBtn.type = "button";
 
         deleteBtn.addEventListener("click", async () => {
+          card.style.display = "none";
           try {
             await PSBB.deleteNotif(notification.id);
             showToast("Notification deleted.");
-            await refreshInbox();
+            loadUnreadCount();
           } catch (error) {
+            card.style.display = "";
             showToast(error.message || "Unable to delete notification.");
           }
         });
@@ -666,38 +676,65 @@ if (recipientInput && sendBtn && recipientResult) {
 }
 
 async function loadAccountNumber() {
-  const el = document.getElementById("accNoDis");
+  const el = $("accNoDis");
+  if (!el) return; // wala sa page na ito
 
-  if (!el) {
-    console.error("Account number element not found!");
-    return;
-  }
+  const user = getSavedUser();
+  if (!user?.token) return;
 
+  const key = `accNo_${user.id}`;
+  const format = (no) => no.replace(/(\d{4})(\d{4})(\d{2})/, "$1 $2 $3");
+
+  // 1. ipakita agad ang naka-save
+  const cached = localStorage.getItem(key);
+  if (cached) el.textContent = format(cached);
+
+  // 2. kunin ang totoo sa server
   try {
     const me = await PSBB.getMe();
-
-    console.log("User data:", me);
-
     const accountNo = String(me.accountNo || "");
 
     if (!/^\d{10}$/.test(accountNo)) {
       el.textContent = "Account number unavailable";
-      console.error("Invalid account number:", accountNo);
       return;
     }
 
-    el.textContent = accountNo.replace(/(\d{4})(\d{4})(\d{2})/, "$1 $2 $3");
+    localStorage.setItem(key, accountNo);
+    el.textContent = format(accountNo);
   } catch (err) {
     console.error("Account number error:", err);
-    el.textContent = "Unable to load";
+    if (!cached) el.textContent = "Unable to load";
   }
 }
 
 loadAccountNumber();
 
-function Send() {
-  window.location.href = "/sendMoney.html";
+async function Send() {
+  const user = getSavedUser();
+  if (!user?.token) return;
+
   setLoader(true);
+
+  try {
+    const res = await fetch(`${API_URL}/api/me`, {
+      headers: { Authorization: `Bearer ${user.token}` },
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.message);
+
+    // verified lang ang makakalipat sa send money page
+    if (data.status !== "verified") {
+      setLoader(false);
+      $("AccVer").style.display = "flex"
+      return;
+    }
+
+    window.location.href = "/sendMoney.html";
+  } catch (error) {
+    console.error("Send check error:", error);
+    setLoader(false);
+    showToast("Something went wrong");
+  }
 }
 
 function Deposit() {
@@ -829,7 +866,9 @@ function renderNotification(n) {
   `;
   document.head.appendChild(style);
 
-  document.body.insertAdjacentHTML("beforeend", `
+  document.body.insertAdjacentHTML(
+    "beforeend",
+    `
     <div class="toast" role="status" aria-live="polite"></div>
     <dialog class="crop-box" aria-label="Crop photo">
       <p>Drag the photo to reposition</p>
@@ -842,7 +881,8 @@ function renderNotification(n) {
         <button type="button" class="save">Save photo</button>
       </div>
     </dialog>
-  `);
+  `,
+  );
 
   const toast = document.querySelector(".toast");
   const dialog = document.querySelector(".crop-box");
@@ -860,7 +900,10 @@ function renderNotification(n) {
 
   // ---------- Cropper ----------
   let img = null;
-  let x = 0, y = 0, scale = 1, baseScale = 1;
+  let x = 0,
+    y = 0,
+    scale = 1,
+    baseScale = 1;
   let last = null;
 
   function draw() {
@@ -909,12 +952,17 @@ function renderNotification(n) {
     draw();
   });
   ["pointerup", "pointercancel"].forEach((type) =>
-    canvas.addEventListener(type, () => (last = null))
+    canvas.addEventListener(type, () => (last = null)),
   );
 
   // Arrow keys para sa keyboard users
   canvas.addEventListener("keydown", (e) => {
-    const moves = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] };
+    const moves = {
+      ArrowLeft: [-10, 0],
+      ArrowRight: [10, 0],
+      ArrowUp: [0, -10],
+      ArrowDown: [0, 10],
+    };
     if (!moves[e.key]) return;
     e.preventDefault();
     x += moves[e.key][0];
@@ -922,7 +970,9 @@ function renderNotification(n) {
     draw();
   });
 
-  dialog.querySelector(".cancel").addEventListener("click", () => dialog.close());
+  dialog
+    .querySelector(".cancel")
+    .addEventListener("click", () => dialog.close());
   // ---------- Save sa sariling backend ----------
   const AVATAR_URL = "https://mypsbbbackend.onrender.com/api/avatar";
 
@@ -998,7 +1048,10 @@ function renderNotification(n) {
     try {
       const res = await fetch(AVATAR_URL, {
         method: "PUT",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({ photo }),
       });
       if (!res.ok) throw new Error(`Status ${res.status}`);
@@ -1031,7 +1084,10 @@ function renderNotification(n) {
     image.onload = () => {
       URL.revokeObjectURL(url);
       if (image.naturalWidth < MIN_SIDE || image.naturalHeight < MIN_SIDE) {
-        showToast("Image is too small. It must be at least 200x200 pixels.", "error");
+        showToast(
+          "Image is too small. It must be at least 200x200 pixels.",
+          "error",
+        );
         return;
       }
       openCropper(image);
@@ -1043,3 +1099,112 @@ function renderNotification(n) {
     image.src = url;
   });
 })();
+
+function updateAccVer() {
+  const accVer = document.getElementById("AccVer");
+  const user = getSavedUser();
+  if (!accVer || !user) return;
+
+  const status = localStorage.getItem(`status_${user.id}`);
+  const until = Number(localStorage.getItem(`accVerRemindUntil_${user.id}`)) || 0;
+  const waitMs = until - Date.now();
+
+  clearTimeout(window.accVerTimer);
+
+  // lalabas lang kung unverified AT tapos na ang 1 hour
+  accVer.style.display = status === "unverified" && waitMs <= 0 ? "flex" : "none";
+
+  // kung naghihintay pa, i-check ulit pagdating ng oras
+  if (waitMs > 0) window.accVerTimer = setTimeout(updateAccVer, waitMs);
+}
+
+function remind() {
+  const user = getSavedUser();
+  if (!user) return;
+
+  localStorage.setItem(`accVerRemindUntil_${user.id}`, Date.now() + 3600000);
+  updateAccVer();
+}
+
+(() => {
+  const API = "https://mypsbbbackend.onrender.com";
+  const LABELS = {
+    unverified: "Basic Account",
+    semi_verified: "Semi-Verified",
+    verified: "Fully Verified",
+  };
+
+  let user;
+  try {
+    user = JSON.parse(localStorage.getItem("currentUser"));
+  } catch {
+    user = null;
+  }
+  if (!user?.token) return;
+
+  const badge = document.getElementById("userStatus");
+  const accVer = document.getElementById("AccVer");
+  if (!badge && !accVer) return;
+
+  const key = `status_${user.id}`;
+
+  function setStatus(status) {
+    if (badge) {
+      badge.textContent = LABELS[status] || "Basic Account";
+      badge.className = `status-badge ${status}`;
+      badge.hidden = false;
+    }
+
+    // lalabas lang kapag unverified
+    if (accVer) {
+      updateAccVer();
+    }
+  }
+
+  // 1. ipakita agad ang huling status
+  const cached = localStorage.getItem(key);
+  if (cached) setStatus(cached);
+
+  // 2. kunin ang totoong status sa server
+  async function loadStatus() {
+    try {
+      const res = await fetch(`${API}/api/me`, {
+        headers: { Authorization: `Bearer ${user.token}` },
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.message);
+
+      localStorage.setItem(key, data.status);
+      setStatus(data.status);
+    } catch (error) {
+      console.error("Status error:", error);
+      if (!cached && badge) badge.textContent = "Status unavailable";
+    }
+  }
+
+  loadStatus();
+})();
+
+function setActive(isLoan) {
+  document.querySelector(".thisSet").classList.toggle("loan", isLoan);
+}
+
+function goTo(page, isLoan) {
+  setActive(isLoan);
+  setTimeout(() => {
+    window.location.href = page;
+  }, 350);
+}
+
+function onDashboard() {
+  goTo("/dashboard.html", false);
+}
+
+function onLoan() {
+  goTo("/loan.html", true);
+}
+
+// tuwing magbubukas ang page (pati pag Back), ipwesto sa tamang side
+window.addEventListener("pageshow", () => {
+  setActive(window.location.pathname.includes("loan"));
+});

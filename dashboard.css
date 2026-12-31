@@ -10,10 +10,10 @@
 
   /* Pantay na transparent black (walang hati) */
   background-color: rgba(0, 0, 0, 0.75);
-  
+
   /* Optional: subtle glow sa likod ng wallet SVG para mas litaw ang kulay */
   filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.8));
-  animation: fadeIn .5s;
+  animation: fadeIn 0.5s;
 }
 
 @keyframes fadeIn {
@@ -31,6 +31,10 @@
 
 ::selection {
   color: var(--emerald-wealth);
+}
+
+::-webkit-scrollbar {
+  display: none;
 }
 
 :root {
@@ -59,20 +63,25 @@ body {
   background-image: 
     /* 1. Subtle modern tech dot-matrix pattern */
     radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-    
     /* 2. Top-left Emerald & Teal Aurora wave */
-    radial-gradient(ellipse 70% 50% at 10% 0%, rgba(16, 185, 129, 0.28), transparent 65%),
-    
+    radial-gradient(
+        ellipse 70% 50% at 10% 0%,
+        rgba(16, 185, 129, 0.28),
+        transparent 65%
+      ),
     /* 3. Top-right Royal Blue depth */
-    radial-gradient(ellipse 65% 45% at 90% 5%, rgba(37, 99, 235, 0.30), transparent 65%),
-    
+    radial-gradient(
+        ellipse 65% 45% at 90% 5%,
+        rgba(37, 99, 235, 0.3),
+        transparent 65%
+      ),
     /* 4. Center-top Warm Gold luxury highlight (sa likod ng Balance Card) */
     radial-gradient(circle at 50% 18%, rgba(234, 179, 8, 0.18), transparent 45%);
-    
-  background-size: 
-    24px 24px, /* Laki ng spacing ng dots */
-    100% 100%, 
-    100% 100%, 
+
+  background-size:
+    24px 24px,
+    /* Laki ng spacing ng dots */ 100% 100%,
+    100% 100%,
     100% 100%;
   background-attachment: fixed;
 }
@@ -90,7 +99,7 @@ body {
   display: flex;
   flex-direction: column;
   color: var(--pure-pearl);
-  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
   font-size: 20px;
   padding-left: 20px;
   color: var(--royal-bullion);
@@ -115,7 +124,6 @@ body {
 
 .toggleBtn {
   position: absolute;
-
 }
 
 .balbodyToggle {
@@ -145,7 +153,8 @@ body {
   gap: 50px;
 }
 
-.btnDep, .btnWith {
+.btnDep,
+.btnWith {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -167,12 +176,12 @@ body {
 
 .btnDep:hover {
   background: #212121;
-  opacity: .5;
+  opacity: 0.5;
 }
 
 .btnWith:hover {
   background: #212121;
-  opacity: .5;
+  opacity: 0.5;
 }
 
 .setBtn {
@@ -180,13 +189,14 @@ body {
   bottom: 10px;
   margin: auto;
   width: 100%;
+  height: 9%;
   left: 0;
   right: 0;
   bottom: 0;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 10px;
-   background: rgba(10, 15, 29, 0.78);
+  background: rgba(10, 15, 29, 0.78);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-top: var(--pure-coal) solid 1px;
@@ -203,46 +213,57 @@ body {
   background: none;
   outline: none;
   cursor: pointer;
-  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
   font-weight: 700;
   z-index: 999;
   color: white;
 }
 
-.settingDash {
+.thisSet {
   position: relative;
-  display: flex;
-  flex-direction: row;
-  margin: auto;
-  width: max-content;
-  gap: 50px;
-  margin-top: 20px;
-  margin-bottom: 20px;
-  justify-content: center;
-  align-items: center;
-}
-
-.thisHBtn {
-  background: transparent;
-  padding: 5px;
-  outline: none;
-  border: transparent;
-  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--sunlit-coin);
-  cursor: pointer;
-}
-
-.headerT {
-  margin: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #0f172a;
   padding: 10px;
-  background: var(--ocean-trust);
-  color: var(--royal-bullion);
-  font-size: 18px;
+  width: 90%;
+  margin: 20px auto;
+  border-radius: 10px;
   font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
-  font-weight: 700;
+}
+
+/* ito yung dumudulas na background */
+.thisSet::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 10px;
+  width: calc(50% - 10px);
+  background: var(--sunlit-coin);
+  border-radius: 10px;
+  transition: transform 0.35s ease;
+}
+
+.thisSet.loan::before {
+  transform: translateX(100%);
+}
+
+.p1, .p2 {
+  position: relative; /* para nasa ibabaw ng highlight ang text */
+  z-index: 1;
+  padding: 10px;
   text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  font-weight: 900;
+  color: white;
+  transition: color 0.35s ease;
+}
+
+/* dark ang text ng naka-select */
+.thisSet:not(.loan) .p1,
+.thisSet.loan .p2 {
+  color: #0f172a;
 }
 
 .inbox-summary {
@@ -250,7 +271,7 @@ body {
   display: flex;
   width: max-content;
   font-weight: 900;
-  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
   left: 10px;
 }
 
@@ -268,7 +289,7 @@ body {
   outline: none;
   border: solid 2px var(--ocean-trust);
   border-radius: 10px;
-  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
   font-weight: 900;
   color: var(--pure-pearl);
   cursor: pointer;
@@ -292,7 +313,7 @@ body {
   border: solid 2px var(--ocean-trust);
   border-radius: 10px;
   padding: 10px;
-  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
   color: var(--pure-pearl);
   font-weight: 900;
   font-size: 12px;
@@ -308,7 +329,7 @@ body {
   right: 0;
   border-radius: 20px;
   margin-top: 20px;
-  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
   font-size: 20px;
   justify-content: center;
   align-items: center;
@@ -327,13 +348,13 @@ body {
   inset: 0;
   background: var(--pure-coal);
   color: var(--pure-pearl);
-  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
   font-size: 16px;
   width: max-content;
   height: max-content;
   font-weight: 600;
   padding: 20px;
-  animation: ins .8s ease;
+  animation: ins 0.8s ease;
 }
 
 @keyframes ins {
@@ -348,7 +369,7 @@ body {
 }
 
 .outs {
-  animation: outs .7s ease;
+  animation: outs 0.7s ease;
 }
 
 @keyframes outs {
@@ -361,7 +382,6 @@ body {
     transform: translateY(-20px);
   }
 }
-
 
 /* ===== PSBB MODERN NOTIFICATION CENTER ===== */
 
@@ -683,9 +703,15 @@ body {
   color: #fff;
   background: #6b7280;
 }
-.status-badge.unverified    { background: #dc2626; }
-.status-badge.semi_verified { background: #d97706; }
-.status-badge.verified      { background: #16a34a; }
+.status-badge.unverified {
+  background: #dc2626;
+}
+.status-badge.semi_verified {
+  background: #d97706;
+}
+.status-badge.verified {
+  background: #16a34a;
+}
 
 .mainDetails {
   position: relative;
@@ -720,7 +746,7 @@ body {
   display: flex;
   flex-direction: column;
   width: max-content;
-  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
   left: 150px;
   top: 50px;
   color: white;
@@ -736,27 +762,26 @@ body {
   margin: 0;
 }
 
-
-#emailDialog { 
+#emailDialog {
   position: relative;
   background: #172554;
   border: var(--sunlit-coin) 1px solid;
   border-radius: 10px;
-  animation: pop .5s;
- }            /* buong popup */
+  animation: pop 0.5s;
+} /* buong popup */
 
-#emailDialog.outs { 
-  animation: offs .5s forwards;
- }            /* buong popup */
+#emailDialog.outs {
+  animation: offs 0.5s forwards;
+} /* buong popup */
 
- @keyframes offs {
+@keyframes offs {
   to {
     opacity: 0;
     transform: translateY(20px);
   }
- }
+}
 
- @keyframes pop {
+@keyframes pop {
   from {
     opacity: 0;
     transform: translateY(20px);
@@ -765,37 +790,36 @@ body {
     opacity: 1;
     transform: translateY(0px);
   }
- }
+}
 
-#emailDialog::backdrop { 
+#emailDialog::backdrop {
   background: black;
-  opacity: .8;
- }
-   /* madilim na likod */
-#emailDialog .email-box { 
+  opacity: 0.8;
+}
+/* madilim na likod */
+#emailDialog .email-box {
   display: flex;
   flex-direction: column;
   height: 45vh;
   width: 300px;
   gap: 10px;
   display: flex;
- } /* lalagyan sa loob */
-#emailDialog strong { 
+} /* lalagyan sa loob */
+#emailDialog strong {
   color: white;
-  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
   text-align: center;
   margin-bottom: 20px;
-
- }     /* title */
-#emailDialog input { 
+} /* title */
+#emailDialog input {
   position: relative;
   flex-direction: column;
   padding: 10px;
   border-radius: 15px;
   outline: none;
   border: none;
- }      /* email, OTP, PIN */
-#emailDialog button { 
+} /* email, OTP, PIN */
+#emailDialog button {
   padding: 10px;
   border-radius: 15px;
   outline: none;
@@ -804,22 +828,22 @@ body {
   font-weight: 700;
   background: var(--sunlit-coin);
   color: white;
- }     /* lahat ng button */
-#linkMsg { 
+} /* lahat ng button */
+#linkMsg {
   position: relative;
   color: white;
   font-weight: 700;
   text-align: center;
- }                /* message o error */
+} /* message o error */
 
- .setBtns {
+.setBtns {
   display: flex;
   position: relative;
- }
+}
 
- .set-btn {
+.set-btn {
   padding: 20px;
-  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
   color: var(--royal-bullion);
   font-weight: 800;
   display: flex;
@@ -832,9 +856,60 @@ body {
   background: none;
   outline: none;
   border: none;
- }
+}
 
- .set-btn:hover {
-   background: rgba(59, 130, 246, 0.08);
+.set-btn:hover {
+  background: rgba(59, 130, 246, 0.08);
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
- }
+}
+
+.InboxMain {
+  pointer-events: none; /* lumulusot ang pindot sa likod */
+}
+
+.AccVer {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  margin: auto;
+  width: max-content;
+  left: 0;
+  right: 0;
+  inset: 0;
+  height: max-content;
+  z-index: 99;
+  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  color: white;
+  background: #0f172a;
+  padding: 20px;
+  justify-content: center;
+  text-align: center;
+  align-items: center;
+  border: solid 2px var(--sunlit-coin);
+  border-radius: 50px;
+   animation: zoomInElastic 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+   display: none;
+}
+
+@keyframes zoomInElastic {
+  0% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.btnsVer {
+  padding: 10px;
+  width: 100%;
+  border-radius: 50px;
+  border: var(--pure-pearl) solid 2px;
+  background: var(--sunlit-coin);
+  color: var(--emerald-wealth);
+  margin-bottom: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}

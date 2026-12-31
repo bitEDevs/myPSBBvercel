@@ -12,6 +12,8 @@
     { "source": "/s/receipt/(.*)", "destination": "/receipt.html" },
     { "source": "/s/deposit/(.*)", "destination": "/deposit.html" },
     { "source": "/s/qr/(.*)", "destination": "/qrCode.html" },
-    { "source": "/s/profile/(.*)", "destination": "/profile.html" }
+    { "source": "/s/profile/(.*)", "destination": "/profile.html" },
+    { "source": "/s/history/(.*)", "destination": "/history.html" },
+    { "source": "/s/loan/(.*)", "destination": "/loan.html" }
   ]
 }

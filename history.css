@@ -1,0 +1,231 @@
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  color: var(--emerald-wealth);
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
+
+
+:root {
+  /* Blues - Para sa Trust at Stability */
+  --ocean-trust: #1d4ed8; /* Blue */
+  --sky-breeze: #60a5fa; /* Light Blue */
+  --midnight-vault: #0f172a; /* Navy Blue */
+
+  /* Green - Para sa Growth at Ipon */
+  --emerald-wealth: #15803d; /* Green */
+
+  /* Gold & Yellow - Para sa Prosperity at Highlights */
+  --royal-bullion: #d4af37; /* Gold */
+  --sunlit-coin: #facc15; /* Yellow */
+
+  /* Neutrals */
+  --pure-pearl: #ffffff;
+  --pure-coal: #000000;
+  --cloud-canvas: #f8fafc;
+}
+
+body {
+  background-color: #060913; /* Ultra-deep obsidian navy */
+  background-image: 
+    /* 1. Subtle modern tech dot-matrix pattern */
+    radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    
+    /* 2. Top-left Emerald & Teal Aurora wave */
+    radial-gradient(ellipse 70% 50% at 10% 0%, rgba(16, 185, 129, 0.28), transparent 65%),
+    
+    /* 3. Top-right Royal Blue depth */
+    radial-gradient(ellipse 65% 45% at 90% 5%, rgba(37, 99, 235, 0.30), transparent 65%),
+    
+    /* 4. Center-top Warm Gold luxury highlight (sa likod ng Balance Card) */
+    radial-gradient(circle at 50% 18%, rgba(234, 179, 8, 0.18), transparent 45%);
+    
+  background-size: 
+    24px 24px, /* Laki ng spacing ng dots */
+    100% 100%, 
+    100% 100%, 
+    100% 100%;
+  background-attachment: fixed;
+}
+
+.setBtn {
+  position: fixed;
+  bottom: 10px;
+  margin: auto;
+  width: 100%;
+  height: 9%;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+   background: rgba(10, 15, 29, 0.78);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: var(--pure-coal) solid 1px;
+}
+
+.navBtn {
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  align-items: center;
+  border: none;
+  width: max-content;
+  margin: auto;
+  background: none;
+  outline: none;
+  cursor: pointer;
+  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  font-weight: 700;
+  z-index: 999;
+  color: white;
+}
+
+.mainContent {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    background: #0f172a;
+    color: white;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    font-weight: 800;
+    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+    left: 0;
+    right: 0;
+    cursor: pointer;
+}
+
+.mainContent:hover {
+  background: rgba(59, 130, 246, 0.08);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.dateStyle {
+  position: relative;
+  display: flex;
+  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  color: var(--sunlit-coin);
+  font-weight: 900;
+  margin-bottom: 10px;
+}
+
+.textL {
+  position: fixed;
+  display: flex;
+  margin: auto;
+  width: max-content;
+  height: max-content;
+  left: 0;
+  right: 0;
+  inset: 0;
+  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  font-weight: 900;
+  font-size: 18px;
+  color: white;
+}
+
+.transacWrapper {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: none;
+  display: flex;
+  background: #0A192F;
+  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  text-align: center;
+  display: none;
+  animation: slideToLeft .5s ease forwards ;
+}
+
+@keyframes slideToLeft {
+  from {
+    transform: translateX(5000px);
+  }
+  to {
+    transform: translateX(0px);
+  }
+}
+
+.out-Ani {
+  animation: slideToRight 1s ease forwards;
+}
+
+@keyframes slideToRight {
+  from {
+    transform: translateX(0px);
+  }
+  to {
+    transform: translateX(5000px);
+  }
+}
+
+.mainContents {
+  display: flex;
+  position: fixed;
+  flex-direction: column;
+  box-sizing: border-box;
+  border-radius: 50px;
+  margin: auto;
+  width: 90%;
+  inset: 0;
+  height: 70vh;
+  background: #FAF9F6;
+  color: #0A192F;
+  padding: 24px;
+  gap: 80px;
+  display: none;
+}
+
+.header {
+  font-size: 25px;
+  font-weight: 600;
+}
+
+.detailsDiv {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.subDiv {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 900;
+}
+
+.closeBtn {
+  position: fixed;
+  display: flex; 
+  top: 10px;
+  left: 10px;
+  outline: none;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.headerT {
+  display: flex;
+  left: 0;
+  right: 0;
+  top: 0;
+  padding: 10px;
+  background: #0A192F;
+  color: var(--royal-bullion);
+  font-size: 18px;
+  font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
+  font-weight: 700;
+  text-align: center;
+}

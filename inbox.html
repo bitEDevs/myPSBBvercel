@@ -12,7 +12,6 @@
   <body>
     <!-- INBOX CONTENT -->
     <main class="inbox-container">
-      <h1 class="headerT">Inbox</h1>
 
       <!-- FILTER BUTTONS -->
       <section class="inbox-filters">
@@ -47,7 +46,7 @@
       <div class="InboxMain">
 
         <!-- STATUS -->
-        <div id="inboxStatus">Loading notifications...</div>
+        <div id="inboxStatus" style="color: #facc15;">Loading notifications...</div>
 
         <!-- EMPTY INBOX -->
         <section id="emptyInbox" hidden>
@@ -189,7 +188,7 @@
               </g>
             </svg>
 
-            <p>You don't have any notifications yet.</p>
+            <p style="color: #facc15;">You don't have any notifications yet.</p>
           </div>
         </section>
       </div>
@@ -209,11 +208,6 @@
         <!-- NOTIFICATION LIST -->
         <div id="notificationList" class="notification-list">
 
-          <!-- LOADING DESIGN -->
-          <div class="notification-loading">
-            <span class="notification-spinner"></span>
-            <p>Loading your notifications...</p>
-          </div>
 
         </div>
 
